@@ -328,6 +328,20 @@ p { color: var(--color-muted); line-height: 1.6; font-size: 0.9rem; }
 .val-own-label { margin-top: 0.75rem; }
 .range-group.range-missing label { color: #e07060; }
 [data-theme="light"] .range-group.range-missing label { color: #b8473f; }
+.expo-caution { font-size: 0.85rem; color: var(--color-muted); line-height: 1.5; margin-top: 0.6rem; }
+.af-steps { padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.4rem; font-size: 0.86rem; line-height: 1.5; margin: 0.2rem 0 0.5rem; }
+.af-rights { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.6rem; }
+.af-right { text-align: left; padding: 0.65rem 0.8rem; border-radius: var(--radius-sm); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font-family: var(--font-body); font-size: 0.86rem; line-height: 1.4; cursor: pointer; min-height: 44px; }
+.af-right.selected { border-color: #e6c86e; background: color-mix(in srgb, #e6c86e 16%, transparent); font-weight: 600; }
+.af-imessage { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.4rem; }
+.af-phrase { font-size: 0.88rem; font-style: italic; margin: 0.2rem 0 0.4rem; line-height: 1.45; }
+.af-phrase span { display: block; font-style: normal; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.2rem; }
+.af-step .ladder-num { background: color-mix(in srgb, #e6c86e 22%, transparent); color: #e6c86e; }
+.af-step.done .ladder-num { background: #e6c86e; color: var(--ink); }
+.af-step .btn.ladder-go { background: #e6c86e; }
+.af-step .ladder-session .worry-quote { border-left-color: #e6c86e; }
+.recap-topics { margin: 0.4rem 0 0.8rem; text-align: left; }
+.recap-topics textarea { width: 100%; }
 .recap-help { font-size: 0.82rem; color: var(--color-muted); margin-top: 0.4rem; line-height: 1.45; }
 .recap-help a { color: var(--color-primary); font-weight: 700; white-space: nowrap; }
 
@@ -2089,6 +2103,131 @@ input[type="date"], input[type="tel"] {
     </div>
   </div>
 
+
+  <!-- ═══ EXERCICE : M'AFFIRMER (affirmation de soi, cours DU2 + fiche patient « M'affirmer ») ═══
+       Défis du plus facile au plus difficile, en deux temps comme l'exposition : je me prépare
+       (crainte + croyance, ma phrase, la béquille dont je me passe), puis j'y vais et je note ce qui
+       s'est passé. Les outils de la fiche (message en « je », DESC, tenir sa position, corps, droits,
+       pensées qui bloquent) sont dans le second onglet. -->
+  <div class="screen" id="screen-affirm" role="main" aria-label="M'affirmer">
+    <div class="greeting-block">
+      <h1>M'<span>affirmer</span></h1>
+    </div>
+
+    <div class="seg-control view-tabs" role="group" aria-label="Choisir l'onglet">
+      <button class="seg-btn active" id="afTab-defis" onclick="setAffirmTab('defis')" aria-pressed="true">Mes défis</button>
+      <button class="seg-btn" id="afTab-outils" onclick="setAffirmTab('outils')" aria-pressed="false">Mes outils</button>
+    </div>
+
+    <div id="afViewDefis">
+      <p class="ms-intro">Dire clairement ce que tu penses, ce que tu ressens et ce dont tu as besoin, en respectant l'autre. Un défi à la fois, du plus facile au plus difficile.</p>
+      <p class="expo-caution">Face à une personne violente ou à du harcèlement, s'affirmer seul·e n'est pas toujours la bonne stratégie : parles-en d'abord avec ton psy.</p>
+      <details class="onboarding-tip">
+        <summary>Pourquoi ça aide</summary>
+        <div class="tip-body">
+          <ul class="tip-list">
+            <li><strong>Le piège de l'évitement</strong> : se taire soulage sur le moment, mais tu ne vérifies jamais si ta crainte (« il va me rejeter ») était juste. C'est en essayant que tu peux découvrir que ça se passe autrement.</li>
+            <li><strong>Ressentir des émotions est normal</strong> : le but n'est pas de ne plus rien ressentir, mais de t'exprimer malgré le stress.</li>
+            <li><strong>Des comportements, pas des étiquettes</strong> : tu n'« es » pas inhibé·e ; tu as eu un comportement inhibé dans une situation. Et ça peut changer.</li>
+            <li><strong>Commence petit</strong> : par les défis qui ont le moins de conséquences pour toi. Choisis le bon moment, quand l'autre est seul et disponible.</li>
+            <li><strong>Après</strong> : sois bienveillant·e envers toi, quel que soit le résultat. C'est l'effort qui compte.</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="section-title mt-2">Mes défis</div>
+      <div id="afSteps"></div>
+
+      <div class="ladder-add">
+        <div class="form-group">
+          <label class="form-label" for="afStepText">Nouveau défi</label>
+          <input type="text" id="afStepText" maxlength="120" placeholder="Ex. : Refuser une demande de dernière minute">
+        </div>
+        <div class="range-group">
+          <label for="afStepDiff">Difficulté <span><span class="range-val" id="afStepDiffVal">5</span><span class="range-unit">/10</span></span></label>
+          <input type="range" id="afStepDiff" min="0" max="10" value="5" oninput="document.getElementById('afStepDiffVal').textContent=this.value" aria-label="Difficulté du défi de 0 à 10">
+        </div>
+        <button class="btn btn-secondary" onclick="addAffirmStep()">+ Ajouter ce défi</button>
+      </div>
+    </div>
+
+    <div id="afViewOutils" hidden>
+      <p class="ms-intro">Règle d'or : je parle en « je » (ce que je ressens), pas en « tu » (ce que l'autre fait de mal). Je ne devine pas ce que l'autre pense : je lui pose la question.</p>
+      <div class="metaphor-list af-tools">
+        <details class="metaphor-card">
+          <summary>Le message en « je »</summary>
+          <div class="metaphor-body">
+            <ol class="af-steps">
+              <li><strong>Quand tu…</strong> je décris ce qui s'est passé, sans juger.</li>
+              <li><strong>Je me sens…</strong> je dis mon émotion.</li>
+              <li><strong>Parce que…</strong> j'explique pourquoi.</li>
+              <li><strong>Et j'aimerais…</strong> je fais une demande précise.</li>
+            </ol>
+            <p class="metaphor-lesson">« Quand tu arrives vingt minutes après le début, je me sens agacé·e, parce que nous reprenons ce qui a été dit. J'aimerais que tu me préviennes. »</p>
+          </div>
+        </details>
+        <details class="metaphor-card">
+          <summary>DESC, pour une discussion importante</summary>
+          <div class="metaphor-body">
+            <p>D'abord, demande un moment pour en parler seul à seul, au calme. Puis :</p>
+            <ol class="af-steps">
+              <li><strong>Je montre que je comprends l'autre</strong> : « Je comprends que… »</li>
+              <li><strong>Décrire</strong> les faits, sans jugement : « Quand… »</li>
+              <li><strong>Exprimer</strong> mon émotion, en « je » : « Je me sens… »</li>
+              <li><strong>Solution</strong> : ce que je souhaite, en positif : « J'apprécierais que… »</li>
+              <li><strong>Conséquences</strong> : ce que ça m'apporterait : « Je me sentirais… »</li>
+            </ol>
+          </div>
+        </details>
+        <details class="metaphor-card">
+          <summary>Tenir ma position quand l'autre insiste</summary>
+          <div class="metaphor-body">
+            <ul class="af-steps">
+              <li><strong>L'autre insiste</strong> : le disque rayé. Je répète calmement la même phrase, sans me justifier : « Je comprends, mais je ne peux pas venir. »</li>
+              <li><strong>Un reproche flou</strong> : je fais préciser : « Qu'est-ce qui te dérange, précisément ? »</li>
+              <li><strong>Un reproche en partie vrai</strong> : je reconnais la part de vrai, sans céder : « C'est possible, oui. »</li>
+              <li><strong>Un reproche juste</strong> : je le reconnais simplement, sans m'excuser dix fois : « Oui, j'ai fait une erreur. Je la corrige. »</li>
+              <li><strong>On me parle mal</strong> : je dis ce que je ressens : « Je suis mal à l'aise quand on me parle ainsi. »</li>
+              <li><strong>On me met la pression</strong> : je reconnais l'autre, puis je dis ma position : « Je comprends que ce soit urgent, et je ne suis pas disponible ce soir. »</li>
+            </ul>
+            <p class="metaphor-lesson">Avec le disque rayé, garde un ton chaleureux et commence par « Je comprends… ». Sinon, ça sonne robotique.</p>
+          </div>
+        </details>
+        <details class="metaphor-card">
+          <summary>Mon corps parle aussi</summary>
+          <div class="metaphor-body">
+            <ul class="af-steps">
+              <li><strong>Posture</strong> : ouverte et stable, ni tassée, ni projetée en avant.</li>
+              <li><strong>Regard</strong> : régulier et naturel, ni fuyant, ni fixe.</li>
+              <li><strong>Voix</strong> : calme, ferme, débit modéré.</li>
+              <li><strong>Cohérence</strong> : mes mots, mon ton et mon visage disent la même chose. Un « non » dit en souriant et en m'excusant n'est pas cru.</li>
+            </ul>
+          </div>
+        </details>
+        <details class="metaphor-card">
+          <summary>Mes droits</summary>
+          <div class="metaphor-body">
+            <p>Touche les 2 ou 3 droits qui te semblent les plus difficiles à t'accorder. Ils resteront en tête de liste.</p>
+            <div class="af-rights" id="afRights" role="group" aria-label="Mes droits"></div>
+          </div>
+        </details>
+        <details class="metaphor-card">
+          <summary>Les pensées qui me bloquent</summary>
+          <div class="metaphor-body">
+            <p>Souvent, ce qui retient, ce n'est pas de ne pas savoir quoi dire : c'est une pensée, qui commence souvent par « je dois ».</p>
+            <ul class="af-steps">
+              <li><strong>« Si je refuse, il va me détester. »</strong> Que s'est-il passé les fois où j'ai contredit quelqu'un ? → « Il sera peut-être déçu, mais un refus poli ne détruit pas une relation. »</li>
+              <li><strong>« Un bon employé ne refuse jamais. »</strong> Un bon employé peut-il aussi protéger sa santé ? → « Négocier mes limites fait partie du travail. »</li>
+              <li><strong>« Je dois être parfait·e. »</strong> Que dirais-je à un ami qui se tromperait ? → « C'est en faisant des erreurs qu'on apprend. »</li>
+            </ul>
+            <p class="metaphor-lesson">Si je me tais à chaque fois, la frustration s'accumule.</p>
+            <button class="btn btn-secondary mt-1" onclick="startNewJournal()">Travailler une de ces pensées dans le journal</button>
+          </div>
+        </details>
+      </div>
+    </div>
+  </div>
+
   <!-- ═══ SCREEN : COPING CARDS ═══ -->
   <div class="screen" id="screen-cards" role="main" aria-label="Cartes de coping">
     <div class="greeting-block">
@@ -2584,6 +2723,13 @@ input[type="date"], input[type="tel"] {
     <div class="recap-card" id="tachesRecap">
       <h3 id="recapTitle">Pour ta prochaine séance</h3>
       <div class="recap-stats" id="recapStats"></div>
+      <!-- Agenda de séance (cours DU2 : revue de la consigne, puis agenda co-construit) : ce que la
+           personne veut aborder, repris en tête du récap. Masqué après la thérapie. -->
+      <div class="form-group recap-topics" id="recapTopicsBox">
+        <label class="form-label" for="sessionTopics">Ce que je veux aborder</label>
+        <textarea id="sessionTopics" rows="3" maxlength="600" placeholder="Ex. : la dispute de mardi ; l'exposition que je n'ai pas réussi à faire" oninput="saveSessionTopics(this.value)"></textarea>
+        <p class="pm-note">Une idée par ligne. Elles arrivent en tête de ton récap.</p>
+      </div>
       <button class="btn btn-secondary" onclick="shareRecap()">Préparer mon récap</button>
     </div>
 
@@ -2806,7 +2952,7 @@ const state = {
   journalTraps: [],
 };
 
-// ─── EXERCICES : les 7 outils (couleur = celle de leurs carreaux dans la mosaïque) ───
+// ─── EXERCICES : les 8 outils (couleur = celle de leurs carreaux dans la mosaïque) ───
 // `kind` sert de clé dans le journal de pratique ; `defi` n'est pas un exercice du hub
 // (c'est le défi du jour de l'accueil) mais a ses propres carreaux.
 const EXERCISES = [
@@ -2818,6 +2964,8 @@ const EXERCISES = [
     icon: 'M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3M7 15h10' },
   { kind: 'exposition', screen: 'ladder', title: 'Exposition', desc: 'Ta propre échelle, palier par palier', color: '#e0a07a',
     icon: 'M3 21h4v-4h4v-4h4V9h4V5h2' },
+  { kind: 'affirmation', screen: 'affirm', title: "M'affirmer", desc: 'Dire ce que tu penses et ce dont tu as besoin, défi par défi', color: '#e6c86e',
+    icon: 'M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5ZM8 10h8M8 13.5h5' },
   { kind: 'petitpas', screen: 'microstep', title: 'Un petit pas', desc: 'Une seule action, quand tout est lourd', color: '#c9d68a',
     icon: 'M12 21v-9M12 12C12 8 9 5 4 5c0 4 3 7 8 7ZM12 14c0-3 2.5-6 8-6 0 4-3 6-8 6Z' },
   { kind: 'valeurs', screen: 'valeurs', title: 'Valeurs & recul', desc: 'Ce qui compte pour toi, et prendre du recul sur une pensée (défusion)', color: '#b9a6e0',
@@ -2860,6 +3008,7 @@ const PRACTICE_DONE_LINES = {
   journal: 'Tu as regardé cette pensée de plus près.',
   experiences: 'Tu es allé·e vérifier dans les faits.',
   exposition: "Tu y es allé·e. C'est ça qui compte.",
+  affirmation: 'Tu as pris la parole pour toi.',
   valeurs: 'Tu as pris un moment pour observer cette pensée.',
 };
 function practiceDoneLine(kind) { return PRACTICE_DONE_LINES[kind] || ''; }
@@ -2883,7 +3032,7 @@ function renderTileReward(elId, kind, total) {
 }
 
 // ─── MES EXERCICES : ceux que la personne travaille ───
-// Une thérapie cible deux ou trois exercices, pas les sept : ceux-là passent en tête du hub,
+// Une thérapie cible deux ou trois exercices, pas les huit : ceux-là passent en tête du hub,
 // le reste se replie sous « Autres outils ». Choisis au premier lancement, modifiables dans le hub.
 const FOCUS_KEY = 'serein_focus';
 function loadFocus() {
@@ -2892,7 +3041,7 @@ function loadFocus() {
 }
 function saveFocus(kinds) { Store.set(FOCUS_KEY, JSON.stringify(kinds)); }
 // Fonction pure (testée). « Mes exercices » = tâches du psy en cours (en premier) + ceux choisis.
-// Sans rien de choisi ni de proposé, `mine` est vide : le hub affiche alors les sept à plat.
+// Sans rien de choisi ni de proposé, `mine` est vide : le hub affiche alors les huit à plat.
 function splitExercises({ focus = [], tasks = [] } = {}) {
   const fromPsy = [...new Set(tasks.filter(t => (t.count || 0) < (t.target || 1)).map(t => t.kind))];
   const isMine = k => fromPsy.includes(k) || focus.includes(k);
@@ -2983,14 +3132,14 @@ const screenMap = {
   home: 'screen-home', exercices: 'screen-exercices', carnet: 'screen-carnet', suivi: 'screen-suivi',
   reglages: 'screen-reglages',
   calm: 'screen-calm', journal: 'screen-journal', experiments: 'screen-experiments', ladder: 'screen-ladder',
-  microstep: 'screen-microstep', valeurs: 'screen-valeurs', worry: 'screen-worry',
+  microstep: 'screen-microstep', valeurs: 'screen-valeurs', worry: 'screen-worry', affirm: 'screen-affirm',
   taches: 'screen-taches', plan: 'screen-plan', cards: 'screen-cards', jhistory: 'screen-jhistory', diary: 'screen-diary',
 };
 // Chaque écran pointe vers son onglet parent
 const navMap = {
   home: 'nav-home',
   exercices: 'nav-exercices', calm: 'nav-exercices', journal: 'nav-exercices', experiments: 'nav-exercices',
-  ladder: 'nav-exercices', microstep: 'nav-exercices', valeurs: 'nav-exercices', worry: 'nav-exercices',
+  ladder: 'nav-exercices', microstep: 'nav-exercices', valeurs: 'nav-exercices', worry: 'nav-exercices', affirm: 'nav-exercices',
   carnet: 'nav-carnet', taches: 'nav-carnet', plan: 'nav-carnet', cards: 'nav-carnet', jhistory: 'nav-carnet', diary: 'nav-carnet',
   suivi: 'nav-suivi',
 };
@@ -3026,6 +3175,7 @@ const screenInitFns = {
   reglages: () => { loadReminderPrefs(); renderWidgetInstructions(); loadAppLockPrefs(); document.getElementById('therapyDoneToggle').checked = isTherapyDone(); },
   microstep: initMicroStep,
   worry: initWorry,
+  affirm: initAffirm,
 };
 
 function navigateTo(screen) {
@@ -3299,7 +3449,7 @@ const positiveEmotionSuggestions = {
 // ─── TA PRATIQUE DU JOUR : UNE seule proposition ───
 // Priorité : 1) ce que le psy a proposé, 2) une expérience prévue aujourd'hui (ou en retard),
 // 3) l'humeur du jour. Fonction pure (testée) : ne lit ni le DOM ni le stockage.
-function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment = null, pendingExposure = null, therapyDone = false } = {}) {
+function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment = null, pendingExposure = null, pendingAffirm = null, therapyDone = false } = {}) {
   const open = tasks.filter(t => (t.count || 0) < (t.target || 1));
   if (open.length) {
     open.sort((a, b) => (a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0);
@@ -3317,6 +3467,10 @@ function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment =
   if (pendingExposure) {
     return { source: 'exposition', kind: 'exposition', screen: 'ladder', ladderId: pendingExposure.id, title: 'Ton exposition en cours',
       text: `${pendingExposure.text || 'Ton palier'} : note ce qui s'est passé.`, meta: 'À compléter' };
+  }
+  if (pendingAffirm) {
+    return { source: 'affirmation', kind: 'affirmation', screen: 'affirm', affirmId: pendingAffirm.id, title: 'Ton défi en cours',
+      text: `${pendingAffirm.text || 'Ton défi'} : note ce qui s'est passé.`, meta: 'À compléter' };
   }
   if (dueExperiment) {
     return { source: 'experience', kind: 'experiences', screen: 'experiments', title: 'Ton expérience prévue', text: dueExperiment.belief || '', meta: "C'est le jour" };
@@ -3348,8 +3502,10 @@ function renderPractice() {
   const today = getTodayMood();
   const due = loadExperiments().find(e => e.observation === null && e.targetDate && e.targetDate <= ymd()) || null;
   const pendingStep = loadLadder().steps.find(s => s.pending) || null;
+  const pendingAf = loadAffirm().steps.find(s => s.pending) || null;
   currentPractice = pickDailyPractice({ tasks: loadTasks(), mood: today ? today.mood : null, tags: today ? today.tags || [] : [], dueExperiment: due,
-    pendingExposure: pendingStep ? { id: pendingStep.id, text: pendingStep.text } : null, therapyDone: isTherapyDone() });
+    pendingExposure: pendingStep ? { id: pendingStep.id, text: pendingStep.text } : null,
+    pendingAffirm: pendingAf ? { id: pendingAf.id, text: pendingAf.text } : null, therapyDone: isTherapyDone() });
   const p = currentPractice;
   const ex = p.kind ? exerciseByKind(p.kind) : null;
   const color = ex ? ex.color : '#d8b78a';
@@ -3363,7 +3519,7 @@ function renderPractice() {
       <span class="ex-icon" style="--c:${color}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${icon}"/></svg></span>
       <span class="practice-text"><strong>${escHtml(p.title)}</strong><span>${escHtml(p.text || '')}</span></span>
     </div>
-    <button class="btn btn-primary practice-go" onclick="goPractice()">${p.positive ? 'Noter ce moment' : p.source === 'exposition' ? 'Noter le résultat' : 'Commencer'}</button>
+    <button class="btn btn-primary practice-go" onclick="goPractice()">${p.positive ? 'Noter ce moment' : p.source === 'exposition' || p.source === 'affirmation' ? 'Noter le résultat' : 'Commencer'}</button>
     ${addTask}`;
 }
 function goPractice() {
@@ -3372,6 +3528,7 @@ function goPractice() {
   else {
     if (currentPractice.view) pendingView[currentPractice.screen] = currentPractice.view;
     if (currentPractice.ladderId) ladderOpenId = currentPractice.ladderId; // ouvre directement « Après »
+    if (currentPractice.affirmId) affirmOpenId = currentPractice.affirmId;
     navigateTo(currentPractice.screen);
   }
 }
@@ -3974,6 +4131,222 @@ function renderLadder() {
       <div class="tile-reward" id="ldReward-${s.id}"></div>
     </div>`;
   }).join('');
+}
+
+
+// ─── M'AFFIRMER : défis d'affirmation de soi (cours DU2, fiche patient « M'affirmer ») ───
+// Même logique que l'exposition, en deux temps : je me prépare (ce que je crains + à combien j'y
+// crois, ma phrase, la béquille dont je me passe), puis je note ce qui s'est passé et je recote.
+// La difficulté (0-10) ne sert qu'à ordonner les défis, du plus facile au plus difficile.
+const AFFIRM_KEY = 'serein_affirm';
+const AFFIRM_RIGHTS = [
+  'Dire non sans me sentir coupable.',
+  'Juger moi-même mon comportement, mes pensées et mes émotions, et en assumer la responsabilité.',
+  'Ne pas justifier mon comportement par des raisons ou des excuses.',
+  'Décider si je veux m\'occuper des problèmes des autres.',
+  'Changer d\'avis.',
+  'Me tromper, en assumant les conséquences.',
+  'Ne pas me laisser entraîner par la gentillesse qu\'on me montre pour me demander quelque chose.',
+  'Être illogique dans mes choix.',
+  'Dire « je ne sais pas ».',
+  'Dire « je ne comprends pas » à qui ne dit pas clairement ce qu\'il attend de moi.',
+  'Dire « cela ne m\'intéresse pas ».',
+];
+function loadAffirm() {
+  const a = safeParse(AFFIRM_KEY, null);
+  return a && Array.isArray(a.steps) ? { rights: [], ...a } : { steps: [], rights: [] };
+}
+function saveAffirm(a) { Store.set(AFFIRM_KEY, JSON.stringify(a)); }
+let affirmOpenId = null;
+function setAffirmTab(view) {
+  document.getElementById('afViewDefis').hidden = view !== 'defis';
+  document.getElementById('afViewOutils').hidden = view !== 'outils';
+  ['defis', 'outils'].forEach(v => {
+    const b = document.getElementById('afTab-' + v);
+    b.classList.toggle('active', v === view);
+    b.setAttribute('aria-pressed', String(v === view));
+  });
+}
+function initAffirm() { renderAffirm(); renderAffirmRights(); setAffirmTab(takeView('affirm', 'defis')); }
+function addAffirmStep() {
+  const el = document.getElementById('afStepText');
+  const text = el.value.trim();
+  if (!text) { el.focus(); return; }
+  const a = loadAffirm();
+  a.steps.push({ id: Date.now(), text, diff: +document.getElementById('afStepDiff').value, sessions: [] });
+  a.steps.sort((x, y) => x.diff - y.diff);
+  saveAffirm(a);
+  el.value = '';
+  renderAffirm();
+  Haptics.light();
+}
+function deleteAffirmStep(id) {
+  const a = loadAffirm();
+  const idx = a.steps.findIndex(x => x.id === id);
+  if (idx < 0) return;
+  const removed = a.steps.splice(idx, 1)[0];
+  saveAffirm(a);
+  affirmOpenId = null;
+  renderAffirm();
+  showUndoToast('Défi supprimé.', () => { const cur = loadAffirm(); cur.steps.splice(Math.min(idx, cur.steps.length), 0, removed); saveAffirm(cur); renderAffirm(); });
+}
+function toggleAffirmSession(id) { affirmOpenId = affirmOpenId === id ? null : id; renderAffirm(); }
+// Aide au message en « je » : quatre morceaux assemblés en une phrase, que la personne retouche.
+function toggleIMessage(id) { const b = document.getElementById(`afIm-${id}`); b.hidden = !b.hidden; }
+function composeIMessage(id) {
+  const v = k => (document.getElementById(`afIm${k}-${id}`).value || '').trim();
+  const parts = [v('Q') && `Quand ${v('Q')}`, v('S') && `je me sens ${v('S')}`, v('P') && `parce que ${v('P')}`, v('A') && `J'aimerais ${v('A')}`];
+  if (!parts.some(Boolean)) return;
+  const first = [parts[0], parts[1], parts[2]].filter(Boolean).join(', ');
+  const phrase = [first && first.charAt(0).toUpperCase() + first.slice(1) + '.', parts[3] && parts[3] + '.'].filter(Boolean).join(' ');
+  document.getElementById(`afPhrase-${id}`).value = phrase;
+  Haptics.light();
+}
+function startAffirmSession(id) {
+  const fear = document.getElementById(`afFear-${id}`).value.trim();
+  if (!fear) { document.getElementById(`afFear-${id}`).focus(); return; }
+  const before = document.getElementById(`afBefore-${id}`);
+  if (!beliefTouched(before)) return;
+  const a = loadAffirm();
+  const st = a.steps.find(x => x.id === id);
+  if (!st) return;
+  const phrase = document.getElementById(`afPhrase-${id}`).value.trim();
+  const safety = document.getElementById(`afSafety-${id}`).value.trim();
+  st.pending = { date: ymd(), fear, beliefBefore: +before.value, ...(phrase ? { phrase } : {}), ...(safety ? { safety } : {}) };
+  saveAffirm(a);
+  affirmOpenId = null;
+  renderAffirm();
+  Haptics.medium();
+}
+function cancelAffirmPending(id) {
+  const a = loadAffirm();
+  const st = a.steps.find(x => x.id === id);
+  if (!st || !st.pending) return;
+  const removed = st.pending;
+  delete st.pending;
+  saveAffirm(a);
+  affirmOpenId = null;
+  renderAffirm();
+  showUndoToast('Préparation effacée.', () => { const cur = loadAffirm(); const x = cur.steps.find(y => y.id === id); if (x) { x.pending = removed; saveAffirm(cur); renderAffirm(); } });
+}
+function saveAffirmSession(id) {
+  const outcome = document.getElementById(`afOutcome-${id}`).value.trim();
+  if (!outcome) { document.getElementById(`afOutcome-${id}`).focus(); return; }
+  const after = document.getElementById(`afAfter-${id}`);
+  if (!beliefTouched(after)) return;
+  const a = loadAffirm();
+  const st = a.steps.find(x => x.id === id);
+  if (!st || !st.pending) return;
+  const learned = document.getElementById(`afLearned-${id}`).value.trim();
+  st.sessions.push({ ...st.pending, date: ymd(), predictedOn: st.pending.date, outcome, beliefAfter: +after.value, learned });
+  delete st.pending;
+  saveAffirm(a);
+  affirmOpenId = null;
+  const total = logPractice('affirmation');
+  renderAffirm();
+  renderTileReward(`afReward-${id}`, 'affirmation', total);
+}
+function affirmSessionHtml(st) {
+  const del = `<button class="link-btn ladder-del" onclick="deleteAffirmStep(${st.id})">Supprimer ce défi</button>`;
+  if (!st.pending) return `<div class="ladder-session">
+        <div class="section-title">Je me prépare</div>
+        <div class="form-group">
+          <label class="form-label" for="afFear-${st.id}">Qu'est-ce que tu crains qu'il se passe ?</label>
+          <input type="text" id="afFear-${st.id}" placeholder="Ex. : Il va se vexer et ne plus me parler.">
+        </div>
+        <div class="range-group">
+          <label for="afBefore-${st.id}">À combien y crois-tu ? <span><span class="range-val" id="afBeforeVal-${st.id}">–</span><span class="range-unit">/100</span></span></label>
+          <input type="range" id="afBefore-${st.id}" min="0" max="100" step="5" value="50" oninput="onBeliefSlider(this, 'afBeforeVal-${st.id}')">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="afPhrase-${st.id}">Ma phrase, préparée à l'avance <span class="optional">(facultatif)</span></label>
+          <textarea id="afPhrase-${st.id}" rows="2" maxlength="300" placeholder="Ex. : Je comprends que ce soit urgent. Ce soir, je ne suis pas disponible. Je peux te le rendre demain à 9 h."></textarea>
+          <button type="button" class="link-btn" onclick="toggleIMessage(${st.id})">M'aider avec le message en « je »</button>
+          <div class="af-imessage" id="afIm-${st.id}" hidden>
+            <input type="text" id="afImQ-${st.id}" placeholder="Quand… (ce qui s'est passé, sans juger)">
+            <input type="text" id="afImS-${st.id}" placeholder="je me sens… (mon émotion)">
+            <input type="text" id="afImP-${st.id}" placeholder="parce que… (pourquoi)">
+            <input type="text" id="afImA-${st.id}" placeholder="J'aimerais… (une demande précise)">
+            <button type="button" class="btn btn-secondary" onclick="composeIMessage(${st.id})">Composer ma phrase</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="afSafety-${st.id}">De quelle béquille vas-tu te passer ? <span class="optional">(facultatif)</span></label>
+          <input type="text" id="afSafety-${st.id}" maxlength="120" placeholder="Ex. : m'excuser plusieurs fois, me justifier longuement, sourire en disant non">
+        </div>
+        <p class="pm-note">Tu reviendras noter ce qui s'est passé, une fois que tu l'auras fait.</p>
+        <button class="btn btn-primary" onclick="startAffirmSession(${st.id})">C'est préparé, j'y vais</button>
+        ${del}
+      </div>`;
+  const p = st.pending;
+  return `<div class="ladder-session">
+        <div class="section-title">Ce que tu craignais</div>
+        <blockquote class="worry-quote">${escHtml(p.fear)}</blockquote>
+        <p class="pm-note">Préparé le ${formatDayShort(p.date)} · tu y croyais à ${p.beliefBefore}/100${p.safety ? ` · sans : ${escHtml(p.safety)}` : ''}</p>
+        ${p.phrase ? `<p class="af-phrase"><span>Ta phrase</span>« ${escHtml(p.phrase)} »</p>` : ''}
+        <div class="section-title mt-2">Après</div>
+        <div class="form-group">
+          <label class="form-label" for="afOutcome-${st.id}">Qu'est-ce qui s'est réellement passé ?</label>
+          <textarea id="afOutcome-${st.id}" rows="2" placeholder="Ex. : Elle a dit « d'accord, demain alors ». Pas de dispute."></textarea>
+        </div>
+        <div class="range-group">
+          <label for="afAfter-${st.id}">Était-ce aussi terrible que tu le craignais ? À combien crois-tu encore à ta crainte ? <span><span class="range-val" id="afAfterVal-${st.id}">–</span><span class="range-unit">/100</span></span></label>
+          <input type="range" id="afAfter-${st.id}" min="0" max="100" step="5" value="50" oninput="onBeliefSlider(this, 'afAfterVal-${st.id}')">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="afLearned-${st.id}">Ce que tu en retiens, ce que tu te dis <span class="optional">(facultatif)</span></label>
+          <textarea id="afLearned-${st.id}" rows="2" placeholder="Ex. : Je suis fier·e d'avoir essayé, quel que soit le résultat."></textarea>
+        </div>
+        <button class="btn btn-primary" onclick="saveAffirmSession(${st.id})">Je l'ai fait ✓</button>
+        <button class="link-btn ladder-del" onclick="cancelAffirmPending(${st.id})">Je ne l'ai pas fait : effacer cette préparation</button>
+      </div>`;
+}
+function renderAffirm() {
+  const box = document.getElementById('afSteps');
+  if (!box) return;
+  const a = loadAffirm();
+  if (!a.steps.length) {
+    box.innerHTML = '<div class="card-empty"><p>Tes défis se rangeront ici, du plus facile au plus difficile.<br>Ajoute le premier ci-dessous.</p></div>';
+    return;
+  }
+  box.innerHTML = a.steps.map((st, i) => {
+    const last = st.sessions[st.sessions.length - 1];
+    const open = affirmOpenId === st.id;
+    const status = st.pending ? `Préparé le ${formatDayShort(st.pending.date)} · reviens après`
+      : st.sessions.length ? `${st.sessions.length} fois · dernière : croyance ${last.beliefBefore} → ${last.beliefAfter}`
+      : `Difficulté : ${st.diff}/10`;
+    const go = open ? 'Fermer' : st.pending ? 'Noter le résultat' : 'Me préparer';
+    return `<div class="ladder-step af-step${st.sessions.length ? ' done' : ''}">
+      <div class="ladder-step-head">
+        <span class="ladder-num">${i + 1}</span>
+        <span class="ladder-text"><strong>${escHtml(st.text)}</strong><span>${status}</span></span>
+        <button class="btn ladder-go" onclick="toggleAffirmSession(${st.id})" aria-expanded="${open}">${go}</button>
+      </div>
+      ${open ? affirmSessionHtml(st) : ''}
+      <div class="tile-reward" id="afReward-${st.id}"></div>
+    </div>`;
+  }).join('');
+}
+// « J'ai le droit de dire… », « J'ai le droit d'être… » (élision devant une voyelle).
+function affirmRightText(i) {
+  const r = AFFIRM_RIGHTS[i].charAt(0).toLowerCase() + AFFIRM_RIGHTS[i].slice(1);
+  return /^[aeiouyéèêàh]/i.test(r) ? `J'ai le droit d'${r}` : `J'ai le droit de ${r}`;
+}
+// Droits : 2 ou 3 « les plus difficiles à m'accorder » (consigne de la fiche), remontés en tête.
+function renderAffirmRights() {
+  const box = document.getElementById('afRights');
+  if (!box) return;
+  const sel = loadAffirm().rights || [];
+  const order = [...sel, ...AFFIRM_RIGHTS.map((_, i) => i).filter(i => !sel.includes(i))];
+  box.innerHTML = order.map(i => `<button type="button" class="af-right${sel.includes(i) ? ' selected' : ''}" aria-pressed="${sel.includes(i)}" onclick="toggleAffirmRight(${i})">${escHtml(affirmRightText(i))}</button>`).join('');
+}
+function toggleAffirmRight(i) {
+  const a = loadAffirm();
+  const r = a.rights || [];
+  a.rights = r.includes(i) ? r.filter(x => x !== i) : r.length >= 3 ? r : [...r, i];
+  saveAffirm(a);
+  renderAffirmRights();
+  Haptics.light();
 }
 
 // ─── BELLS (cohérence cardiaque) ───
@@ -4671,6 +5044,7 @@ function setWorryStatus(s, plan) {
   const w = list.find(x => x.id === worryCurrent.id);
   if (!w) return;
   w.s = s;
+  w.sortedAt = ymd();
   if (plan) w.plan = plan;
   saveWorries(list);
 }
@@ -5307,7 +5681,7 @@ const STORE_KEYS = [
   'serein_widget_tip_dismissed', 'serein_journal_draft',
   'serein_app_lock_enabled', 'serein_values', 'serein_swipe_hint_seen',
   'serein_worry_time', 'serein_worry_reminder',
-  'serein_focus', 'serein_breath_prefs',
+  'serein_focus', 'serein_breath_prefs', 'serein_session_topics', 'serein_affirm',
 ];
 const Store = {
   prefs() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Preferences; },
@@ -5367,7 +5741,7 @@ async function alertDialog(message, title) {
 // Clés contenant les DONNÉES utilisateur (hors thème / état d'onboarding)
 const DATA_KEYS = [
   'serein_cards', 'serein_diary', 'serein_journal', 'serein_experiments', 'serein_notif_queue',
-  'serein_journal_draft', 'serein_values', 'serein_focus',
+  'serein_journal_draft', 'serein_values', 'serein_focus', 'serein_session_topics', 'serein_affirm',
   'serein_mood_log', 'serein_practice', 'serein_defi', 'serein_tasks', 'serein_next_session',
   'serein_therapy_done', 'serein_relapse_plan', 'serein_exposure', 'serein_plan_checkins', 'serein_plan_checkin_snooze', 'serein_therapy_done_at', 'serein_worries',
   // anciennes clés (avant la refonte) : effacées aussi par « Tout effacer »
@@ -5774,7 +6148,7 @@ function renderExercisesHub() {
       <button class="btn btn-secondary" onclick="toggleFocusEdit()">Terminé</button>
     </div>` : '';
   if (!mine.length) {
-    // Rien de choisi ni de proposé : les sept à plat, et une invitation discrète à choisir.
+    // Rien de choisi ni de proposé : les huit à plat, et une invitation discrète à choisir.
     list.innerHTML = `${focusEditOpen ? editor : `<button class="link-btn hub-choose" onclick="toggleFocusEdit()">Choisir mes exercices</button>`}
       <div class="hub-list">${EXERCISES.map(card).join('')}</div>`;
     return;
@@ -6064,6 +6438,8 @@ function deleteTask(id) {
   renderTaches();
   showUndoToast('Tâche supprimée.', () => { const cur = loadTasks(); cur.splice(idx, 0, removed); saveTasks(cur); renderTaches(); });
 }
+const TOPICS_KEY = 'serein_session_topics';
+function saveSessionTopics(v) { if (v.trim()) Store.set(TOPICS_KEY, v); else Store.remove(TOPICS_KEY); }
 function saveNextSession(v) { if (v) Store.set('serein_next_session', v); else Store.remove('serein_next_session'); renderTaches(); }
 function setTherapyDone(on) {
   Store.set('serein_therapy_done', on ? '1' : '0');
@@ -6092,6 +6468,9 @@ function renderTaches() {
     : `Ce que ton psy t'a proposé.${next && next >= ymd() ? ` Prochaine séance : ${new Date(next + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}.` : ''}`;
   document.getElementById('tachesTherapyLink').textContent = done ? 'Tu as repris un suivi ? Ça se règle ici' : 'Ta thérapie est terminée ? Ça se règle ici';
   document.getElementById('nextSession').value = next || '';
+  document.getElementById('recapTopicsBox').hidden = done;
+  const topicsEl = document.getElementById('sessionTopics');
+  if (document.activeElement !== topicsEl) topicsEl.value = localStorage.getItem(TOPICS_KEY) || '';
   const list = document.getElementById('tasksList');
   const tasks = loadTasks();
   list.innerHTML = tasks.length ? tasks.map(t => {
@@ -6120,27 +6499,79 @@ function renderTaches() {
     <div><strong>${r.moodAvg === null ? '–' : r.moodAvg.toFixed(1).replace('.', ',') + '/10'}</strong><span>humeur moy.</span></div>
     <div><strong>${r.journals.length}</strong><span>pensée${r.journals.length > 1 ? 's' : ''} notée${r.journals.length > 1 ? 's' : ''}</span></div>`;
 }
-// Texte simple, lisible par le psy (aucune donnée envoyée : c'est l'utilisateur qui partage).
-function buildRecapText() {
-  const r = weekRecap();
-  const lines = [`Mon récap des 7 derniers jours (depuis le ${formatDayShort(r.since)})`, ''];
-  lines.push(`Exercices faits : ${r.exercises}`);
-  if (r.moodAvg !== null) lines.push(`Humeur moyenne : ${r.moodAvg.toFixed(1).replace('.', ',')}/10`);
-  const tasks = loadTasks();
+// Pure (testée) : le texte du récap, lisible par le psy (rien n'est envoyé : c'est la personne qui
+// partage). Dans l'ordre d'une séance : ce que je veux aborder (agenda), les tâches (revue de la
+// consigne), puis ce qui a été fait dans la semaine, exercice par exercice. Une rubrique vide n'apparaît pas.
+function buildRecapLines({ since, exercises = 0, moodAvg = null, topics = '', tasks = [], journals = [], ladder = { steps: [] },
+  experiments = [], worries = [], practice = [], affirm = { steps: [] } } = {}) {
+  const fmt = n => n.toFixed(1).replace('.', ',');
+  const lines = [`Mon récap des 7 derniers jours (depuis le ${formatDayShort(since)})`, ''];
+  const topicLines = (topics || '').split('\n').map(l => l.trim()).filter(Boolean);
+  if (topicLines.length) { lines.push('Ce que je veux aborder :'); topicLines.forEach(t => lines.push(`- ${t}`)); lines.push(''); }
+  lines.push(`Exercices faits : ${exercises}`);
+  if (moodAvg !== null) lines.push(`Humeur moyenne : ${fmt(moodAvg)}/10`);
   if (tasks.length) {
     lines.push('', 'Tâches :');
     tasks.forEach(t => lines.push(`- ${taskTitle(t)}${t.detail && exerciseByKind(t.kind) ? ` (${t.detail})` : ''} : ${t.count}/${t.target}`));
   }
-  if (r.journals.length) {
+  if (journals.length) {
     lines.push('', 'Pensées travaillées :');
-    r.journals.forEach(e => {
+    journals.forEach(e => {
       lines.push(`- ${e.thought || e.situation || ''}`);
       if (e.balanced) lines.push(`  → ${e.balanced}`);
       if (typeof e.beliefBefore === 'number' && typeof e.beliefAfter === 'number') lines.push(`  Croyance : ${e.beliefBefore} → ${e.beliefAfter} /100`);
       if (e.emotion && typeof e.intensityBefore === 'number' && typeof e.intensityAfter === 'number') lines.push(`  ${e.emotion} : ${e.intensityBefore} → ${e.intensityAfter} /10`);
     });
   }
-  return lines.join('\n');
+  // Expositions et défis d'affirmation : même forme (prédiction, croyance avant → après, béquille, retenu).
+  const sessionsOf = l => ((l && l.steps) || []).flatMap(st => (st.sessions || [])
+    .filter(x => x.date >= since && typeof x.beliefBefore === 'number').map(x => ({ step: st.text, ...x })));
+  const pushSessions = (title, list) => {
+    if (!list.length) return;
+    lines.push('', title);
+    list.forEach(x => {
+      lines.push(`- ${x.step} : « ${x.fear} », croyance ${x.beliefBefore} → ${x.beliefAfter} /100${x.safety ? ` (sans : ${x.safety})` : ''}`);
+      if (x.outcome) lines.push(`  Ce qui s'est passé : ${x.outcome}`);
+      if (x.learned) lines.push(`  Ce que j'en retiens : ${x.learned}`);
+    });
+  };
+  pushSessions('Expositions :', sessionsOf(ladder));
+  pushSessions("M'affirmer :", sessionsOf(affirm));
+  const exps = experiments.filter(e => e.observation !== null && e.doneAt && e.doneAt >= since);
+  if (exps.length) {
+    lines.push('', 'Expériences :');
+    exps.forEach(e => {
+      lines.push(`- ${e.belief} : croyance ${e.beliefStart} → ${e.beliefEnd} /100`);
+      lines.push(`  Prédiction : ${e.prediction || '-'} · Observé : ${e.observation}`);
+      if (e.learned) lines.push(`  Ce que j'en retiens : ${e.learned}`);
+    });
+  }
+  const sorted = worries.filter(w => w.sortedAt && w.sortedAt >= since && w.s !== 'wait');
+  if (sorted.length) {
+    const c = k => sorted.filter(w => w.s === k).length;
+    lines.push('', `Inquiétudes triées : ${sorted.length} (${c('actuel')} plan${c('actuel') > 1 ? 's' : ''} d'action, ${c('hypo')} « et si… », ${c('gone')} qui n'inquiètent plus)`);
+  }
+  const week = practice.filter(p => p.d >= since);
+  const steps = week.filter(p => p.k === 'petitpas' && p.a);
+  if (steps.length) {
+    lines.push('', 'Petits pas :');
+    steps.forEach(p => lines.push(`- ${p.a}${typeof p.p === 'number' || typeof p.m === 'number' ? ` (plaisir ${typeof p.p === 'number' ? p.p : '-'}/10, accompli ${typeof p.m === 'number' ? p.m : '-'}/10)` : ''}`));
+  }
+  const vals = week.filter(p => p.k === 'valeurs' && p.a);
+  if (vals.length) {
+    lines.push('', 'Pas vers mes valeurs :');
+    vals.forEach(p => { const d = p.v ? valDomain(p.v) : null; lines.push(`- ${p.a}${d ? ` (${d.label})` : ''}`); });
+  }
+  return lines;
+}
+function buildRecapText() {
+  const r = weekRecap();
+  return buildRecapLines({
+    since: r.since, exercises: r.exercises, moodAvg: r.moodAvg, journals: r.journals,
+    topics: isTherapyDone() ? '' : (localStorage.getItem(TOPICS_KEY) || ''),
+    tasks: loadTasks(), ladder: loadLadder(), experiments: loadExperiments(), worries: loadWorries(),
+    practice: loadPractice(), affirm: loadAffirm(),
+  }).join('\n');
 }
 async function shareRecap() {
   const text = buildRecapText();
@@ -6517,7 +6948,7 @@ function completeExperiment(id) {
   const exps = loadExperiments();
   const e = exps.find(x => x.id === id);
   if (!e) return;
-  e.observation = obs; e.beliefEnd = beliefEnd; e.learned = learned;
+  e.observation = obs; e.beliefEnd = beliefEnd; e.learned = learned; e.doneAt = ymd();
   if (e.notifIds) { Notify.cancel(e.notifIds); e.notifIds = []; }
   saveExperiments(exps);
   const total = logPractice('experiences');

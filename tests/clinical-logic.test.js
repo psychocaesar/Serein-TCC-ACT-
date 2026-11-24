@@ -85,6 +85,9 @@ const SHIM = `
   moodHelpLine: moodHelpLine,
   worryPendingText: worryPendingText,
   positiveEmotionSuggestions: positiveEmotionSuggestions,
+  buildRecapLines: buildRecapLines,
+  AFFIRM_RIGHTS: AFFIRM_RIGHTS,
+  affirmRightText: affirmRightText,
   greetingFor: greetingFor,
   practiceDoneLine: practiceDoneLine,
   moodColor: moodColor,
@@ -208,6 +211,11 @@ test('pratique du jour : une exposition en cours passe après le psy, avant l\'e
   assert.strictEqual(r.ladderId, 7, 'ouvre directement le palier en cours');
   assert.match(r.text, /Deux stations/);
   assert.strictEqual(P({ pendingExposure: exp, tasks: [{ kind: 'journal', count: 0, target: 1 }] }).source, 'psy');
+  // Un défi d'affirmation préparé attend lui aussi son résultat, après une exposition en cours.
+  const af = P({ mood: 5, pendingAffirm: { id: 3, text: 'Refuser une demande' } });
+  assert.strictEqual(af.screen, 'affirm');
+  assert.strictEqual(af.affirmId, 3);
+  assert.strictEqual(P({ pendingExposure: exp, pendingAffirm: { id: 3, text: 'x' } }).screen, 'ladder');
 });
 
 test('pratique du jour : détresse forte → d\'abord apaiser le corps (jamais le journal)', () => {
@@ -253,8 +261,8 @@ test('pratique du jour : chaque proposition pointe vers un écran réel', () => 
 
 // ── Exercices, « Mes exercices », défi, carnet ──
 
-test('EXERCISES : 7 outils, clés uniques, écrans réels rattachés à l\'onglet Exercices', () => {
-  assert.strictEqual(C.EXERCISES.length, 7);
+test('EXERCISES : 8 outils, clés uniques, écrans réels rattachés à l\'onglet Exercices', () => {
+  assert.strictEqual(C.EXERCISES.length, 8);
   const colors = new Set(C.PRACTICE_KINDS.map(e => e.color.toLowerCase()));
   assert.strictEqual(colors.size, C.PRACTICE_KINDS.length, 'chaque exercice a sa couleur de carreau');
   const kinds = new Set(C.PRACTICE_KINDS.map(e => e.kind));
@@ -266,10 +274,10 @@ test('EXERCISES : 7 outils, clés uniques, écrans réels rattachés à l\'ongle
   }
 });
 
-test('mes exercices : rien de choisi ni de proposé → aucun tri (le hub affiche les sept à plat)', () => {
+test('mes exercices : rien de choisi ni de proposé → aucun tri (le hub affiche les huit à plat)', () => {
   const r = C.splitExercises({});
   assert.strictEqual(r.mine.length, 0);
-  assert.strictEqual(r.others.length, 7);
+  assert.strictEqual(r.others.length, 8);
 });
 
 test('mes exercices : tâches du psy en cours d\'abord, puis ceux choisis ; le reste en « Autres outils »', () => {
@@ -279,7 +287,7 @@ test('mes exercices : tâches du psy en cours d\'abord, puis ceux choisis ; le r
   });
   assert.deepStrictEqual([...r.mine.map(e => e.kind)], ['exposition', 'respirer', 'journal']); // tâche finie et « Autre » ignorées
   assert.deepStrictEqual([...r.fromPsy], ['exposition', 'autre']);
-  assert.strictEqual(r.mine.length + r.others.length, 7, 'aucun exercice perdu ni dupliqué');
+  assert.strictEqual(r.mine.length + r.others.length, 8, 'aucun exercice perdu ni dupliqué');
   assert.ok(!r.others.some(e => r.mine.includes(e)));
 });
 
@@ -492,3 +500,42 @@ test('inquiétudes : bilan du moment, accords et ton non culpabilisant', () => {
   assert.match(C.worrySessionSummary(['hypo']), /attendra le prochain/);
 });
 
+
+
+// ── Récap pour le psy ──
+
+test('récap : agenda en tête, puis tâches et ce qui a été fait dans la semaine ; rubriques vides absentes', () => {
+  const since = '2026-11-18';
+  const empty = [...C.buildRecapLines({ since })].join('\n');
+  assert.doesNotMatch(empty, /aborder|Expositions|Expériences|Inquiétudes|Petits pas|affirmer|valeurs/);
+  const txt = [...C.buildRecapLines({
+    since, exercises: 4, moodAvg: 5.5, topics: 'La dispute de mardi\n\n  Mon exposition ratée ',
+    ladder: { steps: [{ text: 'Deux stations', sessions: [
+      { date: '2026-11-20', fear: 'Malaise', beliefBefore: 70, beliefAfter: 30, safety: 'téléphone', outcome: 'Rien', learned: 'Je peux' },
+      { date: '2026-11-01', fear: 'Ancienne', beliefBefore: 90, beliefAfter: 80 },
+    ] }] },
+    affirm: { steps: [{ text: 'Refuser', sessions: [{ date: '2026-11-21', fear: 'Il se vexe', beliefBefore: 80, beliefAfter: 20, outcome: "D'accord" }] }] },
+    experiments: [{ belief: 'On me jugera', beliefStart: 60, beliefEnd: 20, prediction: 'Soupir', observation: 'Aide', doneAt: '2026-11-19' },
+      { belief: 'Pas finie', observation: null }],
+    worries: [{ s: 'actuel', sortedAt: '2026-11-19' }, { s: 'hypo', sortedAt: '2026-11-20' }, { s: 'wait' }],
+    practice: [{ d: '2026-11-19', k: 'petitpas', a: "Boire de l'eau", p: 3, m: 6 }, { d: '2026-11-19', k: 'valeurs', a: 'Appeler ma sœur', v: 'famille' }],
+  })].join('\n');
+  assert.ok(txt.indexOf('Ce que je veux aborder') < txt.indexOf('Exercices faits'), "l'agenda passe en premier");
+  assert.match(txt, /- La dispute de mardi\n- Mon exposition ratée/);
+  assert.match(txt, /Deux stations : « Malaise », croyance 70 → 30 \/100 \(sans : téléphone\)/);
+  assert.doesNotMatch(txt, /Ancienne/, 'hors de la semaine');
+  assert.match(txt, /M'affirmer :\n- Refuser : « Il se vexe », croyance 80 → 20/);
+  assert.match(txt, /On me jugera : croyance 60 → 20/);
+  assert.doesNotMatch(txt, /Pas finie/);
+  assert.match(txt, /Inquiétudes triées : 2 \(1 plan d'action, 1 « et si… »/);
+  assert.match(txt, /Boire de l'eau \(plaisir 3\/10, accompli 6\/10\)/);
+  assert.match(txt, /Appeler ma sœur \(Relations familiales\)/);
+});
+
+test("M'affirmer : les 11 droits de la fiche patient", () => {
+  assert.strictEqual(C.AFFIRM_RIGHTS.length, 11);
+  assert.match(C.AFFIRM_RIGHTS[0], /Dire non sans me sentir coupable/);
+  const i = C.AFFIRM_RIGHTS.findIndex(r => r.startsWith('Être'));
+  assert.strictEqual(C.affirmRightText(i), "J'ai le droit d'être illogique dans mes choix.");
+  assert.strictEqual(C.affirmRightText(0), "J'ai le droit de dire non sans me sentir coupable.");
+});

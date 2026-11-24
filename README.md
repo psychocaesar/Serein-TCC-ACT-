@@ -157,7 +157,10 @@ Les contributions sont bienvenues. Lire [CONTRIBUTING.md](CONTRIBUTING.md) avant
 
 ## Licence
 
-MIT - voir [LICENSE](LICENSE).
+- **Code** : [GNU AGPL-3.0](LICENSE) (`AGPL-3.0-or-later`). Toute modification déployée, y compris en tant que service en ligne, doit être publiée sous la même licence.
+- **Textes cliniques** (consignes, explications, cartes et phrases-modèles…) : [Creative Commons BY-NC-ND 4.0](LICENSE-contenus.md) (attribution requise, pas d'usage commercial, pas de modification ; usage par l'IA interdit).
+
+Jusqu'au 24/11/2026, le dépôt était sous licence MIT ; les versions publiées avant cette date le restent.
 
 ---
 

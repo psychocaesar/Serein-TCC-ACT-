@@ -2,7 +2,7 @@
   "name": "serein-tcc-act",
   "version": "1.0.0",
   "description": "Serein Relais - PWA de soutien entre les séances (exercices TCC/ACT), wrappée avec Capacitor pour iOS et Android.",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "author": "César Broche Aguilar",
   "type": "module",
   "scripts": {

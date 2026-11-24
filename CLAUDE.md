@@ -6,6 +6,10 @@ Le renommage n'a touché que les noms **affichés**. Restent volontairement en �
 
 **Le `README.md` de ce repo est obsolète** (décrit une ancienne version : mood chips au lieu du curseur d'humeur, ancien appId, liste d'écrans dépassée). Ne pas s'y fier — ce fichier-ci (`CLAUDE.md`) est la source à jour.
 
+## Licence (alignée sur Serein méditation le 24/11/2026)
+
+Code : **AGPL-3.0-or-later** (`LICENSE`, même texte que Serein méditation). Textes cliniques rédigés pour Relais (consignes, explications, cartes et phrases-modèles, SOS, M'affirmer…), même inline dans `serein-tcc-act.html` : **CC BY-NC-ND 4.0** avec interdiction d'usage IA (`LICENSE-contenus.md`, calqué sur `LICENSE-audio.md` de Serein). Les méthodes (TCC, ACT, métaphores classiques, questionnaire de Wilson) ne sont pas couvertes, seulement la rédaction. Avant le 24/11/2026 le dépôt était MIT : ces versions le restent. Mention dans Réglages > À propos ; le site dit « licence AGPL » (`/relais/`, `pourquoi.html`, `psys/`, pieds de page).
+
 ## Source unique
 
 **`serein-tcc-act.html`** — tout est inline (HTML/CSS/JS), un seul `<script>`, aucun bundler, aucun module ES. C'est le SEUL fichier à éditer directement.

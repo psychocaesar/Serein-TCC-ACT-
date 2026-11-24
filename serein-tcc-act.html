@@ -2062,7 +2062,7 @@ input[type="date"], input[type="tel"] {
           <li><strong>Avec une question</strong> : avant, note ce que tu crains ; après, ce qui s'est vraiment passé.</li>
           <li><strong>Sans béquille</strong> : ni téléphone en main, ni distraction, ni exercice de respiration pendant l'exposition. C'est en restant avec la peur qu'on apprend.</li>
           <li><strong>Varie</strong> les lieux, les moments, les personnes présentes.</li>
-          <li><strong>Passer au palier suivant</strong> : quand ta crainte a nettement perdu de sa force sur celui-ci, sans attendre de ne plus avoir peur du tout.</li>
+          <li><strong>Passer au palier suivant</strong> : quand tu crois nettement moins à ta prédiction sur ce palier, même si la peur est encore là.</li>
           <li>Si la peur revient un jour, ce n'est pas un échec : c'est fréquent, il suffit de reprendre les paliers.</li>
         </ul>
       </div>
@@ -3299,7 +3299,7 @@ const positiveEmotionSuggestions = {
 // ─── TA PRATIQUE DU JOUR : UNE seule proposition ───
 // Priorité : 1) ce que le psy a proposé, 2) une expérience prévue aujourd'hui (ou en retard),
 // 3) l'humeur du jour. Fonction pure (testée) : ne lit ni le DOM ni le stockage.
-function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment = null, therapyDone = false } = {}) {
+function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment = null, pendingExposure = null, therapyDone = false } = {}) {
   const open = tasks.filter(t => (t.count || 0) < (t.target || 1));
   if (open.length) {
     open.sort((a, b) => (a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0);
@@ -3311,6 +3311,12 @@ function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment =
       // Thérapie terminée : la tâche est devenue un engagement de maintien choisi par la personne.
       meta: `${therapyDone ? 'Ton engagement' : 'Proposé par ton psy'} · ${t.count || 0}/${t.target || 1}`,
     };
+  }
+  // Exposition en deux temps : une prédiction notée attend son résultat. Le noter tôt aide à
+  // consolider ce qui a été appris (Craske) : ça passe juste après les tâches du psy.
+  if (pendingExposure) {
+    return { source: 'exposition', kind: 'exposition', screen: 'ladder', ladderId: pendingExposure.id, title: 'Ton exposition en cours',
+      text: `${pendingExposure.text || 'Ton palier'} : note ce qui s'est passé.`, meta: 'À compléter' };
   }
   if (dueExperiment) {
     return { source: 'experience', kind: 'experiences', screen: 'experiments', title: 'Ton expérience prévue', text: dueExperiment.belief || '', meta: "C'est le jour" };
@@ -3341,7 +3347,9 @@ function renderPractice() {
   if (!card) return;
   const today = getTodayMood();
   const due = loadExperiments().find(e => e.observation === null && e.targetDate && e.targetDate <= ymd()) || null;
-  currentPractice = pickDailyPractice({ tasks: loadTasks(), mood: today ? today.mood : null, tags: today ? today.tags || [] : [], dueExperiment: due, therapyDone: isTherapyDone() });
+  const pendingStep = loadLadder().steps.find(s => s.pending) || null;
+  currentPractice = pickDailyPractice({ tasks: loadTasks(), mood: today ? today.mood : null, tags: today ? today.tags || [] : [], dueExperiment: due,
+    pendingExposure: pendingStep ? { id: pendingStep.id, text: pendingStep.text } : null, therapyDone: isTherapyDone() });
   const p = currentPractice;
   const ex = p.kind ? exerciseByKind(p.kind) : null;
   const color = ex ? ex.color : '#d8b78a';
@@ -3355,7 +3363,7 @@ function renderPractice() {
       <span class="ex-icon" style="--c:${color}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${icon}"/></svg></span>
       <span class="practice-text"><strong>${escHtml(p.title)}</strong><span>${escHtml(p.text || '')}</span></span>
     </div>
-    <button class="btn btn-primary practice-go" onclick="goPractice()">${p.positive ? 'Noter ce moment' : 'Commencer'}</button>
+    <button class="btn btn-primary practice-go" onclick="goPractice()">${p.positive ? 'Noter ce moment' : p.source === 'exposition' ? 'Noter le résultat' : 'Commencer'}</button>
     ${addTask}`;
 }
 function goPractice() {
@@ -3363,6 +3371,7 @@ function goPractice() {
   if (currentPractice.screen === 'journal') startNewJournal();
   else {
     if (currentPractice.view) pendingView[currentPractice.screen] = currentPractice.view;
+    if (currentPractice.ladderId) ladderOpenId = currentPractice.ladderId; // ouvre directement « Après »
     navigateTo(currentPractice.screen);
   }
 }

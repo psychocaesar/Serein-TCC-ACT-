@@ -201,6 +201,15 @@ test('pratique du jour : expérience prévue, puis humeur', () => {
   assert.strictEqual(P({ mood: 5, dueExperiment: { belief: 'x' } }).screen, 'experiments');
 });
 
+test('pratique du jour : une exposition en cours passe après le psy, avant l\'expérience prévue', () => {
+  const exp = { id: 7, text: 'Deux stations' };
+  const r = P({ mood: 5, pendingExposure: exp, dueExperiment: { belief: 'x' } });
+  assert.strictEqual(r.screen, 'ladder');
+  assert.strictEqual(r.ladderId, 7, 'ouvre directement le palier en cours');
+  assert.match(r.text, /Deux stations/);
+  assert.strictEqual(P({ pendingExposure: exp, tasks: [{ kind: 'journal', count: 0, target: 1 }] }).source, 'psy');
+});
+
 test('pratique du jour : détresse forte → d\'abord apaiser le corps (jamais le journal)', () => {
   for (let m = 0; m <= 3; m++) {
     for (const tags of [[], ['Stress'], ['Rumination'], ['Colère'], ['Stress', 'Tristesse']]) {

@@ -326,6 +326,10 @@ p { color: var(--color-muted); line-height: 1.6; font-size: 0.9rem; }
 .val-ideas .suggestion-tags { margin-top: 0; }
 .tag.val-idea { cursor: pointer; font-family: var(--font-body); min-height: 32px; }
 .val-own-label { margin-top: 0.75rem; }
+.range-group.range-missing label { color: #e07060; }
+[data-theme="light"] .range-group.range-missing label { color: #b8473f; }
+.recap-help { font-size: 0.82rem; color: var(--color-muted); margin-top: 0.4rem; line-height: 1.45; }
+.recap-help a { color: var(--color-primary); font-weight: 700; white-space: nowrap; }
 
 /* ─── CARDS ─── */
 .card {
@@ -1616,6 +1620,7 @@ input[type="date"], input[type="tel"] {
     <div class="crisis-ground-line"><span aria-hidden="true">👅</span> 1 chose que tu <strong>goûtes</strong></div>
   </div>
   <a class="crisis-person-btn" id="crisisPersonBtn" href="#" hidden></a>
+  <a class="crisis-person-btn" id="crisisPsyBtn" href="#" hidden>Appeler mon psy</a>
   <a class="crisis-3114-btn" href="tel:3114" aria-label="Appeler le 3114, numéro national de prévention du suicide, gratuit, 24 heures sur 24">📞 Appeler le 3114 <span>gratuit · 24h/24</span></a>
   <div class="crisis-emergency">Danger immédiat : <a href="tel:15">15</a> (SAMU) ou <a href="tel:112">112</a></div>
 </div>
@@ -1698,6 +1703,7 @@ input[type="date"], input[type="tel"] {
           <button class="btn btn-ghost checkin-recap-edit" onclick="editTodayMood()" aria-label="Modifier mon humeur du jour">Modifier</button>
         </div>
         <p class="recap-ack" id="recapAck"></p>
+        <p class="recap-help" id="recapHelp" hidden><span id="recapHelpText"></span> <a href="tel:3114">Appeler le 3114</a></p>
       </div>
     </div>
 
@@ -2056,6 +2062,7 @@ input[type="date"], input[type="tel"] {
           <li><strong>Avec une question</strong> : avant, note ce que tu crains ; après, ce qui s'est vraiment passé.</li>
           <li><strong>Sans béquille</strong> : ni téléphone en main, ni distraction, ni exercice de respiration pendant l'exposition. C'est en restant avec la peur qu'on apprend.</li>
           <li><strong>Varie</strong> les lieux, les moments, les personnes présentes.</li>
+          <li><strong>Passer au palier suivant</strong> : quand ta crainte a nettement perdu de sa force sur celui-ci, sans attendre de ne plus avoir peur du tout.</li>
           <li>Si la peur revient un jour, ce n'est pas un échec : c'est fréquent, il suffit de reprendre les paliers.</li>
         </ul>
       </div>
@@ -2187,8 +2194,8 @@ input[type="date"], input[type="tel"] {
         <input type="text" id="expBelief" placeholder="Ex. : Si je demande de l'aide, on me jugera incompétent·e." aria-label="Croyance à tester">
       </div>
       <div class="range-group">
-        <label for="expBeliefStart">À quel point y crois-tu maintenant ? <span class="range-val" id="expBeliefStartVal">50</span></label>
-        <input type="range" id="expBeliefStart" min="0" max="100" value="50" oninput="document.getElementById('expBeliefStartVal').textContent=this.value" aria-label="Degré de croyance initial de 0 à 100">
+        <label for="expBeliefStart">À quel point y crois-tu maintenant ? <span><span class="range-val" id="expBeliefStartVal">–</span><span class="range-unit">/100</span></span></label>
+        <input type="range" id="expBeliefStart" min="0" max="100" value="50" oninput="onBeliefSlider(this, 'expBeliefStartVal')" aria-label="Degré de croyance initial de 0 à 100">
       </div>
       <div class="form-group">
         <label class="form-label" for="expPrediction">Ta prédiction : qu'est-ce que tu crains qu'il se passe, concrètement ?</label>
@@ -2197,6 +2204,10 @@ input[type="date"], input[type="tel"] {
       <div class="form-group">
         <label class="form-label" for="expAction">L'expérience (que vas-tu faire, précisément ?)</label>
         <textarea id="expAction" rows="2" placeholder="Ex. : Demander de l'aide à un collègue sur une tâche, demain matin." aria-label="Expérience prévue"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="expSafety">De quelle béquille vas-tu te passer ? <span class="optional">(facultatif)</span></label>
+        <input type="text" id="expSafety" maxlength="120" placeholder="Ex. : m'excuser trois fois, préparer ma phrase à l'avance">
       </div>
       <div class="form-group">
         <label class="form-label" for="expDate">Date prévue <span style="font-weight:400;color:var(--color-muted);">(optionnel, sous 28 jours)</span></label>
@@ -2652,6 +2663,9 @@ input[type="date"], input[type="tel"] {
       <div class="plan-body">
         <label class="form-label" for="plan-recontact">Un seuil concret</label>
         <textarea id="plan-recontact" rows="3" placeholder="Ex. : Si plusieurs signaux durent plus de deux semaines." oninput="savePlanField('recontact', this.value)"></textarea>
+        <label class="form-label mt-1" for="plan-psyTel">Numéro de mon psy</label>
+        <input type="tel" id="plan-psyTel" placeholder="Téléphone du cabinet" oninput="savePlanField('psyTel', this.value)">
+        <div class="plan-calls" id="planPsyCall"></div>
         <a class="btn btn-call-3114" href="tel:3114">En cas d'idées noires : appeler le 3114 <span>gratuit · 24h/24</span></a>
       </div>
     </details>
@@ -3099,7 +3113,7 @@ let swipeStartX = null, swipeStartY = null, swipeTracking = false;
 // Le curseur ne mesure QUE l'humeur. Ce qui domine (stress, tristesse…) est dit par la
 // personne, jamais déduit de la position du curseur.
 const MOOD_KEY = 'serein_mood_log';
-const MOOD_TAGS = ['Stress', 'Tristesse', 'Rumination', 'Fatigue', 'Colère'];
+const MOOD_TAGS = ['Stress', 'Inquiétude', 'Tristesse', 'Rumination', 'Fatigue', 'Colère'];
 const MOOD_COLORS = ['#d9534f', '#dc6249', '#df7442', '#e08a3c', '#d9a046', '#c9b25a', '#a9bb68', '#86bb74', '#6cb97f', '#5bb98f', '#4fae8c'];
 function moodLabel(v) {
   if (v <= 1) return 'Très difficile';
@@ -3115,6 +3129,11 @@ function moodAck(v) {
   if (v <= 3) return "C'est noté. Pas besoin d'aller bien pour venir ici.";
   if (v <= 6) return "C'est noté. Une journée en demi-teinte, ça arrive.";
   return "C'est noté. Une bonne journée, ça se remarque aussi.";
+}
+// Pure (testée) : à 0 ou 1, une ligne discrète vers le SOS et le 3114, sous l'accusé de réception.
+// Pas d'alerte, pas de compteur : juste dire où est l'aide, au moment où elle peut servir.
+function moodHelpLine(v) {
+  return v <= 1 ? "Si c'est trop lourd en ce moment, le bouton SOS est en haut, et le 3114 répond à toute heure." : '';
 }
 function moodColor(v) { return MOOD_COLORS[Math.max(0, Math.min(10, Math.round(v)))]; }
 function paintMoodOrb(el, v) {
@@ -3224,6 +3243,9 @@ function renderCheckinState() {
     tags.textContent = today.tags && today.tags.length ? today.tags.join(' · ') : '';
     tags.hidden = !tags.textContent;
     document.getElementById('recapAck').textContent = moodAck(today.mood);
+    const help = moodHelpLine(today.mood);
+    document.getElementById('recapHelpText').textContent = help;
+    document.getElementById('recapHelp').hidden = !help;
     slider.hidden = true;
     recap.hidden = false;
   } else {
@@ -3256,20 +3278,21 @@ function setGreeting() {
   document.getElementById('timeLabel').textContent = greetingFor(new Date().getHours());
 }
 
-// Micro-interventions pour une humeur haute (savouring / broaden-and-build / soi observateur /
-// activation), fondées sur la formation TCC-ACT. Ton observationnel, sans allégation thérapeutique.
+// Humeur haute : une invitation à noter le bon moment dans « Ce qui va bien » (le bouton y mène),
+// pour pouvoir le relire un jour plus difficile (contrebalancer le filtre mental). Ton observationnel,
+// sans allégation thérapeutique.
 const positiveEmotionSuggestions = {
-  bien: {
-    title: `Élargir avec ce moment`,
-    action: `Scanne ton corps et remarque où se loge ce bien-être, puis respire doucement avec cette sensation.`,
-  },
   serein: {
-    title: `Rester dans le calme`,
-    action: `Pose tes pieds au sol, redresse ton dos, et choisis une valeur simple (bienveillance, curiosité) comme boussole pour les prochaines heures.`,
+    title: `Remarquer ce qui va bien`,
+    action: `Une chose, même petite, qui a compté aujourd'hui ? Note-la.`,
+  },
+  bien: {
+    title: `Garder ce moment`,
+    action: `Note ce qui rend ce moment bon, pour pouvoir y revenir un jour plus difficile.`,
   },
   forme: {
-    title: `Agir avec cette énergie`,
-    action: `Choisis une petite action qui compte pour toi (un message affectueux, une page à lire) et fais-la maintenant.`,
+    title: `Garder une trace de cet élan`,
+    action: `Note ce qui t'a donné de l'élan aujourd'hui : ce que tu as fait, avec qui.`,
   },
 };
 
@@ -3303,6 +3326,8 @@ function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment =
     if ((has('Tristesse') || has('Fatigue')) && !has('Stress') && !has('Colère')) return pick('petitpas', 'Une seule petite action, rien de plus.', "Selon ton humeur");
     return pick('respirer', "D'abord apaiser le corps. Le reste peut attendre.", 'Selon ton humeur');
   }
+  // Inquiétude (avant Rumination, plus précise) : la noter et la garder pour son moment (report).
+  if (has('Inquiétude')) return pick('inquietudes', "Note ce qui t'inquiète, puis laisse-le attendre ton moment.", 'Selon ton humeur');
   if (has('Rumination')) return pick('valeurs', "Prendre du recul sur une pensée qui tourne en boucle.", 'Selon ton humeur', 'recul');
   if (has('Stress') || has('Colère')) return pick('respirer', 'Quelques minutes pour faire redescendre la tension.', 'Selon ton humeur');
   if (has('Tristesse') || has('Fatigue')) return pick('petitpas', "L'action vient avant l'envie : une seule petite chose.", 'Selon ton humeur');
@@ -3800,13 +3825,30 @@ function toggleLadderSession(id) {
 //    ce que j'en retiens. Noter la prédiction après coup la laisserait se réécrire par le souvenir
 //    et effacerait l'écart attendu / observé, qui est ce qui fait apprendre. C'est la croyance qui
 //    est recotée, pas l'anxiété : sa baisse pendant l'exercice ne prédit pas l'apprentissage.
+// Curseurs de croyance de l'exposition et des expériences : « – » tant qu'ils n'ont pas été
+// touchés (même règle que le journal). La croyance étant le cœur de l'exercice, elle est requise :
+// sans cotation, on ne fait que signaler le curseur.
+function onBeliefSlider(el, valId) {
+  el.dataset.set = '1';
+  document.getElementById(valId).textContent = el.value;
+  const g = el.closest('.range-group'); if (g) g.classList.remove('range-missing');
+}
+function beliefTouched(el) {
+  if (el.dataset.set === '1') return true;
+  const g = el.closest('.range-group'); if (g) g.classList.add('range-missing');
+  el.focus();
+  return false;
+}
 function startLadderSession(id) {
   const fear = document.getElementById(`ldFear-${id}`).value.trim();
   if (!fear) { document.getElementById(`ldFear-${id}`).focus(); return; }
+  const before = document.getElementById(`ldBefore-${id}`);
+  if (!beliefTouched(before)) return;
   const l = loadLadder();
   const s = l.steps.find(x => x.id === id);
   if (!s) return;
-  s.pending = { date: ymd(), fear, beliefBefore: +document.getElementById(`ldBefore-${id}`).value };
+  const safety = document.getElementById(`ldSafety-${id}`).value.trim();
+  s.pending = { date: ymd(), fear, beliefBefore: +before.value, ...(safety ? { safety } : {}) };
   saveLadder(l);
   ladderOpenId = null;
   renderLadder();
@@ -3833,10 +3875,13 @@ function saveLadderSession(id) {
   const l = loadLadder();
   const s = l.steps.find(x => x.id === id);
   if (!s || !s.pending) return;
+  const after = document.getElementById(`ldAfter-${id}`);
+  if (!beliefTouched(after)) return;
   const learned = document.getElementById(`ldLearned-${id}`).value.trim();
   s.sessions.push({
     date: ymd(), predictedOn: s.pending.date, fear: s.pending.fear, beliefBefore: s.pending.beliefBefore,
-    outcome, beliefAfter: +document.getElementById(`ldAfter-${id}`).value, learned,
+    ...(s.pending.safety ? { safety: s.pending.safety } : {}),
+    outcome, beliefAfter: +after.value, learned,
   });
   delete s.pending;
   saveLadder(l);
@@ -3855,8 +3900,12 @@ function ladderSessionHtml(s) {
           <input type="text" id="ldFear-${s.id}" placeholder="Ex. : Je vais faire un malaise et devoir sortir.">
         </div>
         <div class="range-group">
-          <label for="ldBefore-${s.id}">À combien y crois-tu ? <span><span class="range-val" id="ldBeforeVal-${s.id}">50</span><span class="range-unit">/100</span></span></label>
-          <input type="range" id="ldBefore-${s.id}" min="0" max="100" step="5" value="50" oninput="document.getElementById('ldBeforeVal-${s.id}').textContent=this.value">
+          <label for="ldBefore-${s.id}">À combien y crois-tu ? <span><span class="range-val" id="ldBeforeVal-${s.id}">–</span><span class="range-unit">/100</span></span></label>
+          <input type="range" id="ldBefore-${s.id}" min="0" max="100" step="5" value="50" oninput="onBeliefSlider(this, 'ldBeforeVal-${s.id}')">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="ldSafety-${s.id}">De quelle béquille vas-tu te passer ? <span class="optional">(facultatif)</span></label>
+          <input type="text" id="ldSafety-${s.id}" maxlength="120" placeholder="Ex. : téléphone en main, quelqu'un avec moi, m'asseoir près de la porte">
         </div>
         <p class="pm-note">Tu reviendras noter ce qui s'est passé, une fois l'exposition faite.</p>
         <button class="btn btn-primary" onclick="startLadderSession(${s.id})">C'est noté, j'y vais</button>
@@ -3866,15 +3915,15 @@ function ladderSessionHtml(s) {
   return `<div class="ladder-session">
         <div class="section-title">Ce que tu craignais</div>
         <blockquote class="worry-quote">${escHtml(p.fear)}</blockquote>
-        <p class="pm-note">Noté le ${formatDayShort(p.date)} · tu y croyais à ${p.beliefBefore}/100</p>
+        <p class="pm-note">Noté le ${formatDayShort(p.date)} · tu y croyais à ${p.beliefBefore}/100${p.safety ? ` · sans : ${escHtml(p.safety)}` : ''}</p>
         <div class="section-title mt-2">Après</div>
         <div class="form-group">
           <label class="form-label" for="ldOutcome-${s.id}">Qu'est-ce qui s'est passé ? Qu'est-ce qui t'a surpris·e ?</label>
           <textarea id="ldOutcome-${s.id}" rows="2" placeholder="Ex. : Je n'ai pas fait de malaise. J'ai eu le cœur qui battait fort, puis moins."></textarea>
         </div>
         <div class="range-group">
-          <label for="ldAfter-${s.id}">Et maintenant, à combien crois-tu à ta crainte ? <span><span class="range-val" id="ldAfterVal-${s.id}">50</span><span class="range-unit">/100</span></span></label>
-          <input type="range" id="ldAfter-${s.id}" min="0" max="100" step="5" value="50" oninput="document.getElementById('ldAfterVal-${s.id}').textContent=this.value">
+          <label for="ldAfter-${s.id}">Et maintenant, à combien crois-tu à ta crainte ? <span><span class="range-val" id="ldAfterVal-${s.id}">–</span><span class="range-unit">/100</span></span></label>
+          <input type="range" id="ldAfter-${s.id}" min="0" max="100" step="5" value="50" oninput="onBeliefSlider(this, 'ldAfterVal-${s.id}')">
         </div>
         <div class="form-group">
           <label class="form-label" for="ldLearned-${s.id}">Qu'est-ce que tu en retiens ? <span class="optional">(optionnel)</span></label>
@@ -4237,9 +4286,10 @@ function resetGrounding() {
 const anchorPhrases = [
   "L'anxiété est un système d'alarme du corps, pas une prédiction de l'avenir.",
   "Cette tension intense peut être observée sans qu'il soit nécessaire d'y réagir dans l'immédiat.",
-  "L'agitation de l'esprit est un événement physiologique passager - il a un début et une fin.",
+  "Ce que tu ressens est très lourd, et ça peut changer. Tu peux en parler à quelqu'un, maintenant.",
+  "Cette agitation est un moment, pas un état permanent : elle a un début et une fin.",
   "L'inconfort émotionnel a le droit de faire partie de cet instant. Pas d'urgence à l'effacer.",
-  "Le stress est une réaction automatique de l'organisme - il ne demande aucune décision ni action de ta part maintenant.",
+  "Rien ne t'oblige à prendre une grande décision maintenant. Respirer, appeler quelqu'un : c'est déjà assez.",
   "Tu peux faire de la place à cette sensation physique sans chercher à lutter contre elle.",
   "L'anxiété est profondément inconfortable. Elle monte, puis elle finit par redescendre.",
   "Le contact de tes pieds sur le sol est là. L'ancrage est toujours présent, même quand les vagues sont fortes.",
@@ -4262,6 +4312,9 @@ function showCrisis() {
   const person = planPeople().find(p => p.tel);
   const pb = document.getElementById('crisisPersonBtn');
   if (pb) { pb.hidden = !person; if (person) { pb.href = 'tel:' + person.tel; pb.textContent = 'Appeler ' + person.name; } }
+  const psyTel = planPsyTel();
+  const psb = document.getElementById('crisisPsyBtn');
+  if (psb) { psb.hidden = !psyTel; if (psyTel) psb.href = 'tel:' + psyTel; }
   startCrisisBreath();
   Haptics.medium();
   const f = ov.querySelector('button, [href], input, [tabindex]:not([tabindex="-1"])');
@@ -4465,6 +4518,16 @@ function worryTimeAdvice(hhmm) {
   return '15 à 30 minutes, chaque jour à la même heure et au même endroit.';
 }
 // Pure (testée) : bilan de fin de moment, jamais culpabilisant.
+// Pure (testée) : ce qui attend, et avant l'heure du moment, l'invitation à reporter (Borkovec) :
+// commencer tout de suite reviendrait à suivre l'inquiétude dès qu'elle arrive. Rien n'est bloqué.
+function worryPendingText(n, nowHHMM, timeHHMM) {
+  if (!n) return "Rien n'attend pour l'instant.";
+  const head = `${n} inquiétude${n > 1 ? 's' : ''} t'attend${n > 1 ? 'ent' : ''}.`;
+  if (nowHHMM && timeHHMM && nowHHMM < timeHHMM) {
+    return `${head} Ton moment est à ${formatWorryTime(timeHHMM)} : si tu peux, laisse-${n > 1 ? 'les' : 'la'} attendre jusque-là.`;
+  }
+  return head;
+}
 function worrySessionSummary(sorted) {
   const c = { actuel: 0, hypo: 0, gone: 0 };
   sorted.forEach(s => { if (s in c) c[s]++; });
@@ -4491,7 +4554,9 @@ function showWorryHome() {
   document.getElementById('worryTime').value = worryTime();
   document.getElementById('worryTimeNote').textContent = worryTimeAdvice(worryTime());
   const n = loadWorries().filter(w => w.s === 'wait').length;
-  document.getElementById('worryPending').textContent = n ? `${n} inquiétude${n > 1 ? 's' : ''} t'attend${n > 1 ? 'ent' : ''}.` : "Rien n'attend pour l'instant.";
+  const now = new Date();
+  const nowHHMM = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  document.getElementById('worryPending').textContent = worryPendingText(n, nowHHMM, worryTime());
   document.getElementById('worryStartBtn').hidden = !n;
   renderWorryReminder();
   renderWorryPlans();
@@ -6088,6 +6153,7 @@ function loadPlan() { return safeParse(PLAN_KEY, {}); }
 function planHas(p, section) {
   if (section === 'helps') return (p.helps && p.helps.length) || !!(p.helpsOther || '').trim();
   if (section === 'people') return !!((p.p1name || '').trim() || (p.p2name || '').trim());
+  if (section === 'recontact') return !!((p.recontact || '').trim() || (p.psyTel || '').trim());
   return !!(p[section] || '').trim();
 }
 let planSaveTimer = null;
@@ -6120,6 +6186,8 @@ function renderPlanHelps() {
     return `<button type="button" class="chip tinted${on ? ' selected' : ''}" style="--c:${ex.color}" aria-pressed="${on}" onclick="togglePlanHelp('${ex.kind}')">${escHtml(ex.title)}</button>`;
   }).join('');
 }
+// Numéro du psy (section 6), réduit aux chiffres et au +, pour les liens tel:.
+function planPsyTel(p = loadPlan()) { return (p.psyTel || '').replace(/[^\d+]/g, ''); }
 function firstPlanLine(s) { return (s || '').split('\n').map(l => l.trim()).filter(Boolean); }
 function planPeople(p = loadPlan()) {
   return [[p.p1name, p.p1tel], [p.p2name, p.p2tel]]
@@ -6134,7 +6202,9 @@ function renderPlanPreviews() {
   set('risks', firstPlanLine(p.risks)[0]);
   set('helps', [...(p.helps || []).map(k => (exerciseByKind(k) || {}).title).filter(Boolean), ...firstPlanLine(p.helpsOther)].join(', '));
   set('people', planPeople(p).map(x => x.name).join(', '));
-  set('recontact', firstPlanLine(p.recontact)[0]);
+  set('recontact', firstPlanLine(p.recontact)[0] || (planPsyTel(p) ? 'Numéro de mon psy noté' : ''));
+  const psyTel = planPsyTel(p);
+  document.getElementById('planPsyCall').innerHTML = psyTel ? `<a class="btn btn-secondary plan-call" href="tel:${escHtml(psyTel)}">Appeler mon psy</a>` : '';
   document.getElementById('planCalls').innerHTML = planPeople(p).filter(x => x.tel)
     .map(x => `<a class="btn btn-secondary plan-call" href="tel:${escHtml(x.tel)}">Appeler ${escHtml(x.name)}</a>`).join('');
   document.getElementById('planUpdated').textContent = p.updatedAt
@@ -6197,6 +6267,8 @@ function checkinResultHtml() {
     if (other.length) html += `<p class="checkin-note">${other.map(escHtml).join(' · ')}</p>`;
     const re = firstPlanLine(p.recontact)[0];
     if (re) html += `<p class="checkin-note"><strong>Ton seuil pour recontacter ton psy :</strong> ${escHtml(re)}</p>`;
+    const psyTel = planPsyTel(p);
+    if (psyTel) html += `<div class="checkin-actions"><a class="btn btn-secondary" href="tel:${escHtml(psyTel)}">Appeler mon psy</a></div>`;
     html += `<div class="checkin-actions"><button class="btn btn-secondary" onclick="navigateTo('plan')">Ouvrir mon plan</button></div>
       <a class="btn btn-call-3114" href="tel:3114">En cas d'idées noires : appeler le 3114 <span>gratuit · 24h/24</span></a>`;
   }
@@ -6252,7 +6324,7 @@ function renderPlanCheckinBox() {
 
 function renderPlan() {
   const p = loadPlan();
-  ['learned', 'signals', 'risks', 'helpsOther', 'recontact', 'p1name', 'p1tel', 'p2name', 'p2tel'].forEach(k => {
+  ['learned', 'signals', 'risks', 'helpsOther', 'recontact', 'psyTel', 'p1name', 'p1tel', 'p2name', 'p2tel'].forEach(k => {
     const el = document.getElementById('plan-' + k);
     if (el && document.activeElement !== el) el.value = p[k] || '';
   });
@@ -6387,15 +6459,19 @@ function saveExperiment() {
   // La prédiction est requise : c'est elle que l'expérience confronte aux faits.
   const missing = !belief ? 'expBelief' : !prediction ? 'expPrediction' : !action ? 'expAction' : null;
   if (missing) { document.getElementById(missing).focus(); return; }
+  if (!beliefTouched(document.getElementById('expBeliefStart'))) return;
+  const safety = document.getElementById('expSafety').value.trim();
   const exps = loadExperiments();
-  exps.unshift({ id: Date.now(), area: selectedExpArea, targetDate, belief, beliefStart, prediction, action, observation: null, beliefEnd: null, date: new Date().toLocaleDateString('fr-FR') });
+  exps.unshift({ id: Date.now(), area: selectedExpArea, targetDate, belief, beliefStart, prediction, action, ...(safety ? { safety } : {}), observation: null, beliefEnd: null, date: new Date().toLocaleDateString('fr-FR') });
   saveExperiments(exps);
   document.getElementById('expBelief').value = '';
   document.getElementById('expPrediction').value = '';
   document.getElementById('expAction').value = '';
   document.getElementById('expDate').value = '';
   document.getElementById('expBeliefStart').value = 50;
-  document.getElementById('expBeliefStartVal').textContent = '50';
+  delete document.getElementById('expBeliefStart').dataset.set;
+  document.getElementById('expBeliefStartVal').textContent = '–';
+  document.getElementById('expSafety').value = '';
   selectedExpArea = null;
   document.getElementById('expAreaHint').textContent = '';
   document.getElementById('expAddForm').classList.remove('visible');
@@ -6424,9 +6500,11 @@ function toggleExpComplete(id) {
 }
 function completeExperiment(id) {
   const obs = document.getElementById('expObs-' + id).value.trim();
-  const beliefEnd = +document.getElementById('expBeliefEnd-' + id).value;
+  const endEl = document.getElementById('expBeliefEnd-' + id);
+  const beliefEnd = +endEl.value;
   const learned = document.getElementById('expLearned-' + id).value.trim();
   if (!obs) { document.getElementById('expObs-' + id).focus(); return; }
+  if (!beliefTouched(endEl)) return;
   const exps = loadExperiments();
   const e = exps.find(x => x.id === id);
   if (!e) return;
@@ -6457,7 +6535,8 @@ function renderExperiments() {
       </div>
       <div class="exp-belief">${escHtml(e.belief)}</div>
       <div class="exp-line"><strong>Prédiction :</strong> ${e.prediction ? escHtml(e.prediction) : '-'}</div>
-      <div class="exp-line"><strong>Expérience :</strong> ${escHtml(e.action)}</div>`;
+      <div class="exp-line"><strong>Expérience :</strong> ${escHtml(e.action)}</div>
+      ${e.safety ? `<div class="exp-line"><strong>Sans béquille :</strong> ${escHtml(e.safety)}</div>` : ''}`;
     if (done) {
       const delta = e.beliefStart - e.beliefEnd;
       h += `<div class="exp-revision">
@@ -6480,8 +6559,8 @@ function renderExperiments() {
           <textarea id="expObs-${e.id}" rows="2" placeholder="Décris les faits observés, pas tes interprétations." aria-label="Observation des faits"></textarea>
         </div>
         <div class="range-group">
-          <label for="expBeliefEnd-${e.id}">À quel point crois-tu encore à la croyance de départ ? <span><span class="range-val" id="expBeliefEndVal-${e.id}">50</span><span class="range-unit">/100</span></span></label>
-          <input type="range" id="expBeliefEnd-${e.id}" min="0" max="100" value="50" oninput="document.getElementById('expBeliefEndVal-${e.id}').textContent=this.value" aria-label="Degré de croyance après l'expérience">
+          <label for="expBeliefEnd-${e.id}">À quel point crois-tu encore à la croyance de départ ? <span><span class="range-val" id="expBeliefEndVal-${e.id}">–</span><span class="range-unit">/100</span></span></label>
+          <input type="range" id="expBeliefEnd-${e.id}" min="0" max="100" value="50" oninput="onBeliefSlider(this, 'expBeliefEndVal-${e.id}')" aria-label="Degré de croyance après l'expérience">
         </div>
         <div class="form-group">
           <label class="form-label" for="expLearned-${e.id}">Qu'est-ce que tu en retiens ? <span class="optional">(optionnel)</span></label>

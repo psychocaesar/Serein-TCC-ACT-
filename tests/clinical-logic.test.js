@@ -82,6 +82,9 @@ const SHIM = `
 ;globalThis.__clinical = {
   moodLabel: moodLabel,
   moodAck: moodAck,
+  moodHelpLine: moodHelpLine,
+  worryPendingText: worryPendingText,
+  positiveEmotionSuggestions: positiveEmotionSuggestions,
   greetingFor: greetingFor,
   practiceDoneLine: practiceDoneLine,
   moodColor: moodColor,
@@ -137,6 +140,9 @@ test('moodAck accuse réception sans conseil, sans émotion déduite, sans culpa
     assert.doesNotMatch(msg, /bravo|tu devrais|il faut|essaie|triste|stress|anxi|déprim/i, `${v} -> "${msg}"`);
   }
   assert.strictEqual(C.moodAck(3), C.moodAck(0));
+  // À 0 ou 1 seulement, une ligne discrète vers le SOS et le 3114 (jamais une alerte).
+  for (const v of [0, 1]) assert.match(C.moodHelpLine(v), /SOS.*3114/);
+  for (let v = 2; v <= 10; v++) assert.strictEqual(C.moodHelpLine(v), '');
   assert.notStrictEqual(C.moodAck(3), C.moodAck(4));
   assert.notStrictEqual(C.moodAck(6), C.moodAck(7));
 });
@@ -212,12 +218,17 @@ test('pratique du jour : routage par ce qui domine (humeur moyenne)', () => {
   assert.strictEqual(P({ mood: 5, tags: ['Stress'] }).kind, 'respirer');
   assert.strictEqual(P({ mood: 5, tags: ['Fatigue'] }).kind, 'petitpas');
   assert.strictEqual(P({ mood: 5, tags: [] }).kind, 'journal');
+  assert.strictEqual(P({ mood: 5, tags: ['Inquiétude'] }).screen, 'worry', 'inquiétude → la noter et la reporter');
+  assert.strictEqual(P({ mood: 5, tags: ['Inquiétude', 'Rumination'] }).screen, 'worry');
+  assert.strictEqual(P({ mood: 2, tags: ['Inquiétude'] }).kind, 'respirer', 'détresse forte : d\'abord apaiser le corps');
 });
 
 test('pratique du jour : humeur haute → « Ce qui va bien », sans humeur → respirer', () => {
   const r = P({ mood: 9 });
   assert.strictEqual(r.screen, 'diary');
   assert.ok(r.positive);
+  // Le bouton mène à « Ce qui va bien » : chaque texte invite donc à noter, rien d'autre.
+  for (const sug of Object.values(C.positiveEmotionSuggestions)) assert.match(sug.action, /Note/, sug.action);
   assert.strictEqual(P({}).kind, 'respirer');
 });
 
@@ -456,6 +467,13 @@ test('inquiétudes : moment fixe, pas au coucher', () => {
   assert.match(C.worryTimeAdvice('22:30'), /avant de dormir/);
   assert.match(C.worryTimeAdvice('00:15'), /avant de dormir/);
   assert.strictEqual(C.worryTimeAdvice(''), '');
+});
+
+test('moment d\'inquiétude : avant l\'heure, inviter à reporter (sans bloquer)', () => {
+  assert.match(C.worryPendingText(0, '10:00', '18:00'), /Rien n'attend/);
+  assert.match(C.worryPendingText(2, '10:00', '18:00'), /2 inquiétudes t'attendent\. Ton moment est à 18 h : si tu peux, laisse-les attendre/);
+  assert.match(C.worryPendingText(1, '10:00', '18:30'), /à 18 h 30 : si tu peux, laisse-la/);
+  assert.strictEqual(C.worryPendingText(1, '18:05', '18:00'), "1 inquiétude t'attend.");
 });
 
 test('inquiétudes : bilan du moment, accords et ton non culpabilisant', () => {

@@ -204,6 +204,19 @@ test('pratique du jour : expérience prévue, puis humeur', () => {
   assert.strictEqual(P({ mood: 5, dueExperiment: { belief: 'x' } }).screen, 'experiments');
 });
 
+test('pratique du jour : « Mes exercices » avant l\'humeur, sauf détresse', () => {
+  const focus = ['journal', 'exposition'];
+  assert.strictEqual(P({ mood: 5, focus, day: 0 }).kind, 'journal');
+  assert.strictEqual(P({ mood: 5, focus, day: 1 }).kind, 'exposition', 'tourne d\'un jour à l\'autre');
+  assert.strictEqual(P({ mood: 5, focus, day: 1 }).source, 'focus');
+  assert.strictEqual(P({ focus: ['exposition'] }).screen, 'ladder', 'sans humeur notée');
+  assert.strictEqual(P({ mood: 9, focus: ['exposition'] }).screen, 'ladder', 'une bonne journée : un bon jour pour son exercice');
+  assert.strictEqual(P({ mood: 5, tags: ['Inquiétude'], focus: ['inquietudes', 'journal'], day: 1 }).screen, 'worry', "l'humeur désigne un de ses exercices : on le garde");
+  for (let m = 0; m <= 3; m++) assert.ok(['respirer', 'petitpas'].includes(P({ mood: m, focus }).kind), `détresse ${m} : d'abord apaiser`);
+  assert.strictEqual(P({ mood: 5, focus, tasks: [{ kind: 'petitpas', count: 0, target: 1 }] }).source, 'psy', 'le psy passe avant');
+  assert.strictEqual(P({ mood: 5, focus: ['inconnu'] }).kind, 'journal', 'un exercice inconnu est ignoré');
+});
+
 test('pratique du jour : une exposition en cours passe après le psy, avant l\'expérience prévue', () => {
   const exp = { id: 7, text: 'Deux stations' };
   const r = P({ mood: 5, pendingExposure: exp, dueExperiment: { belief: 'x' } });

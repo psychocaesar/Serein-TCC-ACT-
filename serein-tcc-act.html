@@ -41,7 +41,7 @@
   --color-surface: #ffffff;
   --color-surface-2: #f0ede4;
   --color-primary: #2f6b50;
-  --color-primary-2: #c0883e;
+  --color-primary-2: #8f5e1f; /* assombri : #c0883e ne faisait que 2,75:1 sur le fond clair */
   --color-primary-light: rgba(47,107,80,0.1);
   --color-text: #1b2a20;
   --color-muted: #5d7066;
@@ -117,7 +117,7 @@ body {
   border-radius: var(--radius-sm); padding: 0.75rem 1rem; margin: 0.75rem 0;
   font-size: 0.8rem; color: var(--color-text); line-height: 1.4;
 }
-.widget-tip a { color: var(--color-primary); font-weight: 600; cursor: pointer; }
+.widget-tip a { color: var(--color-primary); font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; }
 .widget-tip button {
   background: none; border: none; color: var(--color-muted); font-size: 1.1rem;
   cursor: pointer; flex-shrink: 0; padding: 0.1rem 0.3rem; line-height: 1;
@@ -138,7 +138,7 @@ body {
 .header-back svg { width: 20px; height: 20px; }
 .header-actions { display: flex; gap: 0.5rem; }
 .icon-btn {
-  width: 40px; height: 40px;
+  width: 44px; height: 44px;
   border-radius: 50%;
   border: 1.5px solid var(--color-border);
   background: var(--color-surface);
@@ -337,9 +337,24 @@ p { color: var(--color-muted); line-height: 1.6; font-size: 0.9rem; }
 .af-phrase { font-size: 0.88rem; font-style: italic; margin: 0.2rem 0 0.4rem; line-height: 1.45; }
 .af-phrase span { display: block; font-style: normal; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.2rem; }
 .af-step .ladder-num { background: color-mix(in srgb, #e6c86e 22%, transparent); color: #e6c86e; }
+[data-theme="light"] .af-step .ladder-num { color: #6f5f22; }
 .af-step.done .ladder-num { background: #e6c86e; color: var(--ink); }
 .af-step .btn.ladder-go { background: #e6c86e; }
 .af-step .ladder-session .worry-quote { border-left-color: #e6c86e; }
+.task-progress { color: var(--c); }
+/* Thème clair : les couleurs des exercices sont trop pâles pour du texte sur fond clair
+   (jaune 1,6:1, orange 2,2:1) ; on les assombrit de moitié, seulement pour le texte. */
+[data-theme="light"] .task-progress { color: color-mix(in srgb, var(--c) 50%, #000); }
+[data-theme="light"] .ladder-num { color: color-mix(in srgb, #e0a07a 50%, #000); }
+/* Cartes teintées (pratique du jour, récap) : le gris et le vert de base y tombaient sous 4,5:1. */
+[data-theme="light"] .recap-card, [data-theme="light"] .practice-card { --color-muted: #4a5b51; --color-primary: #255a42; }
+.opt-fields { margin: 0.2rem 0 0.6rem; }
+.opt-fields summary { display: flex; align-items: center; gap: 0.35rem; min-height: 44px; cursor: pointer; list-style: none; color: var(--color-primary); font-weight: 600; font-size: 0.88rem; }
+.opt-fields summary::-webkit-details-marker { display: none; }
+.opt-fields summary::after { content: '›'; font-size: 1.1rem; line-height: 1; transition: transform var(--transition); }
+.opt-fields[open] summary::after { transform: rotate(90deg); }
+.field-error { margin: 0.35rem 0 0; font-size: 0.82rem; font-weight: 600; color: #e07060; }
+[data-theme="light"] .field-error { color: #a83c34; }
 .recap-topics { margin: 0.4rem 0 0.8rem; text-align: left; }
 .recap-topics textarea { width: 100%; }
 .recap-help { font-size: 0.82rem; color: var(--color-muted); margin-top: 0.4rem; line-height: 1.45; }
@@ -549,7 +564,7 @@ textarea::placeholder, input[type="text"]::placeholder { color: var(--color-mute
 .coping-cat-chips::-webkit-scrollbar { display: none; }
 .coping-cat-chip {
   white-space: nowrap; border: 1px solid var(--color-border); background: none; cursor: pointer;
-  border-radius: 1.5rem; padding: 0.4rem 0.8rem; font-size: 0.8rem; color: var(--color-muted);
+  border-radius: 1.5rem; padding: 0.4rem 0.8rem; font-size: 0.8rem; color: var(--color-muted); min-height: 44px;
   font-family: var(--font-body); transition: all var(--transition); flex-shrink: 0;
 }
 .coping-cat-chip.active { background: var(--color-primary-light); border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
@@ -573,7 +588,7 @@ textarea::placeholder, input[type="text"]::placeholder { color: var(--color-mute
 
 /* ─── JOURNAL TRAPS & HISTORY ─── */
 .trap-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
-.trap-chip { border: 1px solid var(--color-border); background: none; cursor: pointer; border-radius: 1.5rem; padding: 0.45rem 0.8rem; font-size: 0.82rem; color: var(--color-muted); font-family: var(--font-body); transition: all var(--transition); }
+.trap-chip { border: 1px solid var(--color-border); background: none; cursor: pointer; border-radius: 1.5rem; padding: 0.45rem 0.8rem; min-height: 44px; font-size: 0.82rem; color: var(--color-muted); font-family: var(--font-body); transition: all var(--transition); }
 .trap-chip.selected { background: var(--color-primary-light); border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
 .trap-hint { font-size: 0.74rem; color: var(--color-muted); margin-top: 0.4rem; }
 .trap-examples { display: flex; flex-direction: column; gap: 0.625rem; margin-bottom: 0.875rem; }
@@ -605,7 +620,7 @@ textarea::placeholder, input[type="text"]::placeholder { color: var(--color-mute
 /* ─── TRACKING ─── */
 .track-period-tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; }
 .track-period-btn {
-  min-height: 40px; padding: 0.35rem 0.9rem; border-radius: 2rem; border: 1px solid var(--color-border);
+  min-height: 44px; padding: 0.35rem 0.9rem; border-radius: 2rem; border: 1px solid var(--color-border);
   background: none; color: var(--color-muted); font-family: var(--font-body);
   font-size: 0.8rem; cursor: pointer; transition: all var(--transition);
 }
@@ -984,7 +999,7 @@ input[type="date"] { width: 100%; padding: 0.7rem 0.875rem; border: 1px solid va
   border: 1px solid var(--color-border); border-radius: var(--radius-sm); padding: 0.3rem;
 }
 .seg-btn {
-  flex: 1; padding: 0.6rem 0.4rem; border: none; background: none; color: var(--color-muted);
+  flex: 1; padding: 0.6rem 0.4rem; min-height: 44px; border: none; background: none; color: var(--color-muted);
   font-family: var(--font-body); font-size: 0.84rem; font-weight: 600;
   border-radius: calc(var(--radius-sm) - 0.3rem); cursor: pointer;
   display: flex; align-items: center; justify-content: center; gap: 0.3rem;
@@ -1054,12 +1069,13 @@ input[type="date"] { width: 100%; padding: 0.7rem 0.875rem; border: 1px solid va
 .onboarding-tip .data-note { background: none; border: 0; padding: 0; margin: 0.5rem 0 0; }
 .data-note:empty { display: none; } /* widgetHowToNote est vide avant renderWidgetInstructions() */
 .btn-wipe {
-  width: 100%; padding: 0.7rem 1rem; border-radius: var(--radius-sm);
-  border: 1px solid #c0504a; background: none; color: #c0504a;
+  width: 100%; padding: 0.7rem 1rem; border-radius: var(--radius-sm); min-height: 44px;
+  border: 1px solid #c0504a; background: none; color: #e07060;
   font-family: var(--font-body); font-size: 0.85rem; font-weight: 600;
   cursor: pointer; transition: background var(--transition), color var(--transition);
 }
 .btn-wipe:hover { background: #c0504a; color: #fff; }
+[data-theme="light"] .btn-wipe { color: #a83c34; border-color: #a83c34; }
 .app-version { text-align: center; font-size: 0.72rem; color: var(--color-muted); margin-top: 1.5rem; opacity: 0.7; }
 
 /* ─── BREATHING ─── */
@@ -1221,7 +1237,7 @@ input[type="date"] { width: 100%; padding: 0.7rem 0.875rem; border: 1px solid va
 .onboarding-tip summary { font-weight: 600; cursor: pointer; list-style: none; }
 /* Explications repliables : un lien discret, pas un bouton qui concurrence l'action principale. */
 .onboarding-tip:not([open]) { background: none; border-color: transparent; padding: 0.4rem 0; }
-.onboarding-tip summary { display: flex; align-items: center; gap: 0.35rem; min-height: 32px; color: var(--color-primary); }
+.onboarding-tip summary { display: flex; align-items: center; gap: 0.35rem; min-height: 44px; color: var(--color-primary); }
 .onboarding-tip summary::after { content: '›'; font-size: 1.1rem; line-height: 1; transition: transform var(--transition); }
 .onboarding-tip[open] summary::after { transform: rotate(90deg); }
 .onboarding-tip summary::-webkit-details-marker { display: none; }
@@ -1268,7 +1284,7 @@ input[type="date"] { width: 100%; padding: 0.7rem 0.875rem; border: 1px solid va
 /* Puces (humeur, défi, tâches, plan) */
 .chip-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 .chip {
-  min-height: 36px; padding: 0 0.85rem; border-radius: 1.25rem; cursor: pointer;
+  min-height: 44px; padding: 0 0.85rem; border-radius: 1.4rem; cursor: pointer;
   background: transparent; border: 1.5px solid var(--color-border-strong); color: var(--color-text);
   font-family: var(--font-body); font-size: 0.82rem; font-weight: 600;
   transition: border-color var(--transition), background var(--transition);
@@ -1443,9 +1459,9 @@ input[type="date"] { width: 100%; padding: 0.7rem 0.875rem; border: 1px solid va
 .task-detail { font-size: 0.8rem; color: var(--color-muted); line-height: 1.35; }
 .task-progress { font-size: 0.75rem; font-weight: 600; margin-top: 0.2rem; }
 .task-actions { display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; }
-.btn.task-btn { min-height: 40px; padding: 0 0.85rem; background: var(--c); color: var(--ink); font-size: 0.82rem; }
-.btn.task-btn-small { min-height: 40px; min-width: 44px; padding: 0 0.6rem; font-size: 0.82rem; }
-.task-del { background: none; border: none; color: var(--color-muted); font-size: 1.3rem; width: 36px; height: 40px; cursor: pointer; }
+.btn.task-btn { min-height: 44px; padding: 0 0.85rem; background: var(--c); color: var(--ink); font-size: 0.82rem; }
+.btn.task-btn-small { min-height: 44px; min-width: 44px; padding: 0 0.6rem; font-size: 0.82rem; }
+.task-del { background: none; border: none; color: var(--color-muted); font-size: 1.3rem; width: 44px; height: 44px; cursor: pointer; }
 .btn-dashed { width: 100%; background: transparent; border: 1.5px dashed color-mix(in srgb, var(--color-primary) 55%, transparent); color: var(--color-primary); }
 .recap-card {
   margin-top: 1rem; padding: 1rem; border-radius: var(--radius-md);
@@ -1489,6 +1505,7 @@ input[type="date"], input[type="tel"] {
 }
 .btn.btn-call-3114 { background: rgba(192,80,74,0.14); border: 1.5px solid #c0504a; color: var(--color-text); }
 .btn.btn-call-3114 span { font-size: 0.72rem; font-weight: 400; color: var(--color-muted); }
+[data-theme="light"] .btn.btn-call-3114 span { color: #4a5b51; }
 .crisis-person-btn { width: 100%; margin-bottom: 0.6rem; border: 1.5px solid var(--color-primary); color: var(--color-primary); font-family: var(--font-body); }
 
 /* ─── Journal de pensées ─── */
@@ -1537,7 +1554,7 @@ input[type="date"], input[type="tel"] {
 .ladder-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .ladder-text strong { font-size: 0.92rem; }
 .ladder-text span { font-size: 0.75rem; color: var(--color-muted); }
-.btn.ladder-go { min-height: 40px; padding: 0 0.85rem; font-size: 0.82rem; background: #e0a07a; color: var(--ink); }
+.btn.ladder-go { min-height: 44px; padding: 0 0.85rem; font-size: 0.82rem; background: #e0a07a; color: var(--ink); }
 .ladder-session { margin-top: 0.6rem; }
 .ladder-session > .btn-primary { width: 100%; margin-top: 0.4rem; }
 .ladder-session .worry-quote { margin-bottom: 0.4rem; border-left-color: #e0a07a; }
@@ -2324,11 +2341,6 @@ input[type="date"], input[type="tel"] {
 
     <div class="card-add-form" id="expAddForm">
       <div class="form-group">
-        <label class="form-label">Domaine de vie concerné</label>
-        <div class="exp-area-chips" id="expAreaChips" role="group" aria-label="Domaine de vie"></div>
-        <div class="exp-area-hint" id="expAreaHint"></div>
-      </div>
-      <div class="form-group">
         <label class="form-label" for="expBelief">Croyance à tester</label>
         <input type="text" id="expBelief" placeholder="Ex. : Si je demande de l'aide, on me jugera incompétent·e." aria-label="Croyance à tester">
       </div>
@@ -2344,14 +2356,23 @@ input[type="date"], input[type="tel"] {
         <label class="form-label" for="expAction">L'expérience (que vas-tu faire, précisément ?)</label>
         <textarea id="expAction" rows="2" placeholder="Ex. : Demander de l'aide à un collègue sur une tâche, demain matin." aria-label="Expérience prévue"></textarea>
       </div>
-      <div class="form-group">
-        <label class="form-label" for="expSafety">De quelle béquille vas-tu te passer ? <span class="optional">(facultatif)</span></label>
-        <input type="text" id="expSafety" maxlength="120" placeholder="Ex. : m'excuser trois fois, préparer ma phrase à l'avance">
-      </div>
-      <div class="form-group">
-        <label class="form-label" for="expDate">Date prévue <span style="font-weight:400;color:var(--color-muted);">(optionnel, sous 28 jours)</span></label>
-        <input type="date" id="expDate" aria-label="Date prévue de l'expérience">
-      </div>
+      <!-- Le facultatif replié : sur un petit téléphone, le formulaire faisait plus de deux écrans. -->
+      <details class="opt-fields">
+        <summary>Date, béquille, domaine <span class="optional">(facultatif)</span></summary>
+        <div class="form-group">
+          <label class="form-label" for="expDate">Date prévue <span class="optional">(sous 28 jours, pour un rappel)</span></label>
+          <input type="date" id="expDate" aria-label="Date prévue de l'expérience">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="expSafety">De quelle béquille vas-tu te passer ?</label>
+          <input type="text" id="expSafety" maxlength="120" placeholder="Ex. : m'excuser trois fois, préparer ma phrase à l'avance">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Domaine de vie concerné</label>
+          <div class="exp-area-chips" id="expAreaChips" role="group" aria-label="Domaine de vie"></div>
+          <div class="exp-area-hint" id="expAreaHint"></div>
+        </div>
+      </details>
       <div class="row">
         <button class="btn btn-ghost" onclick="toggleExpForm()" aria-label="Annuler">Annuler</button>
         <button class="btn btn-primary" onclick="saveExperiment()" aria-label="Enregistrer l'expérience">Enregistrer</button>
@@ -3449,7 +3470,7 @@ const positiveEmotionSuggestions = {
 // ─── TA PRATIQUE DU JOUR : UNE seule proposition ───
 // Priorité : 1) ce que le psy a proposé, 2) une expérience prévue aujourd'hui (ou en retard),
 // 3) l'humeur du jour. Fonction pure (testée) : ne lit ni le DOM ni le stockage.
-function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment = null, pendingExposure = null, pendingAffirm = null, therapyDone = false } = {}) {
+function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment = null, pendingExposure = null, pendingAffirm = null, focus = [], day = 0, therapyDone = false } = {}) {
   const open = tasks.filter(t => (t.count || 0) < (t.target || 1));
   if (open.length) {
     open.sort((a, b) => (a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : 0);
@@ -3481,19 +3502,33 @@ function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment =
     return { source: mood === null ? 'none' : 'mood', kind, screen: ex.screen, title: ex.title, text, meta, ...(view ? { view } : {}) };
   };
   const has = t => tags.includes(t);
+  // « Mes exercices » (choisis au premier lancement ou dans le hub) passent avant l'humeur, sauf en
+  // cas de détresse (humeur ≤ 3 : d'abord apaiser) ; si l'humeur désigne justement un de ces
+  // exercices par ce qui domine (byTag), on le garde ; sinon on les fait tourner d'un jour à l'autre.
+  const mine = focus.filter(k => EXERCISES.some(e => e.kind === k));
+  if (mine.length && (mood === null || mood > 3)) {
+    const m = byMood();
+    if (m.byTag && mine.includes(m.kind)) return m;
+    const ex = exerciseByKind(mine[((day % mine.length) + mine.length) % mine.length]);
+    return { source: 'focus', kind: ex.kind, screen: ex.screen, title: ex.title, text: ex.desc, meta: therapyDone ? 'Ce que tu continues' : 'Un de tes exercices' };
+  }
+  return byMood();
+  function byMood() {
   if (mood === null) return pick('respirer', 'Deux minutes pour commencer en douceur.', 'Pour commencer');
   if (mood <= 3) {
     if ((has('Tristesse') || has('Fatigue')) && !has('Stress') && !has('Colère')) return pick('petitpas', 'Une seule petite action, rien de plus.', "Selon ton humeur");
     return pick('respirer', "D'abord apaiser le corps. Le reste peut attendre.", 'Selon ton humeur');
   }
   // Inquiétude (avant Rumination, plus précise) : la noter et la garder pour son moment (report).
-  if (has('Inquiétude')) return pick('inquietudes', "Note ce qui t'inquiète, puis laisse-le attendre ton moment.", 'Selon ton humeur');
-  if (has('Rumination')) return pick('valeurs', "Prendre du recul sur une pensée qui tourne en boucle.", 'Selon ton humeur', 'recul');
-  if (has('Stress') || has('Colère')) return pick('respirer', 'Quelques minutes pour faire redescendre la tension.', 'Selon ton humeur');
-  if (has('Tristesse') || has('Fatigue')) return pick('petitpas', "L'action vient avant l'envie : une seule petite chose.", 'Selon ton humeur');
+  const byTag = o => ({ ...o, byTag: true });
+  if (has('Inquiétude')) return byTag(pick('inquietudes', "Note ce qui t'inquiète, puis laisse-le attendre ton moment.", 'Selon ton humeur'));
+  if (has('Rumination')) return byTag(pick('valeurs', "Prendre du recul sur une pensée qui tourne en boucle.", 'Selon ton humeur', 'recul'));
+  if (has('Stress') || has('Colère')) return byTag(pick('respirer', 'Quelques minutes pour faire redescendre la tension.', 'Selon ton humeur'));
+  if (has('Tristesse') || has('Fatigue')) return byTag(pick('petitpas', "L'action vient avant l'envie : une seule petite chose.", 'Selon ton humeur'));
   if (mood <= 6) return pick('journal', "Une situation qui t'a contrarié·e aujourd'hui ?", 'Selon ton humeur');
   const s = positiveEmotionSuggestions[mood >= 9 ? 'forme' : mood === 8 ? 'bien' : 'serein'];
   return { source: 'mood', kind: null, screen: 'diary', title: s.title, text: s.action, meta: 'Selon ton humeur', positive: true };
+  }
 }
 let currentPractice = null;
 function renderPractice() {
@@ -3505,7 +3540,8 @@ function renderPractice() {
   const pendingAf = loadAffirm().steps.find(s => s.pending) || null;
   currentPractice = pickDailyPractice({ tasks: loadTasks(), mood: today ? today.mood : null, tags: today ? today.tags || [] : [], dueExperiment: due,
     pendingExposure: pendingStep ? { id: pendingStep.id, text: pendingStep.text } : null,
-    pendingAffirm: pendingAf ? { id: pendingAf.id, text: pendingAf.text } : null, therapyDone: isTherapyDone() });
+    pendingAffirm: pendingAf ? { id: pendingAf.id, text: pendingAf.text } : null, focus: loadFocus(),
+    day: Math.floor(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime() / 86400000), therapyDone: isTherapyDone() });
   const p = currentPractice;
   const ex = p.kind ? exerciseByKind(p.kind) : null;
   const color = ex ? ex.color : '#d8b78a';
@@ -3956,7 +3992,7 @@ function saveLadder(l) { Store.set(LADDER_KEY, JSON.stringify(l)); }
 function saveLadderFear(v) { const l = loadLadder(); l.fear = v.trim(); saveLadder(l); }
 function addLadderStep() {
   const text = document.getElementById('ladderStepText').value.trim();
-  if (!text) { document.getElementById('ladderStepText').focus(); return; }
+  if (!text) { fieldError(document.getElementById('ladderStepText'), 'Décris ce palier en quelques mots.'); return; }
   const suds = +document.getElementById('ladderStepSuds').value;
   const l = loadLadder();
   l.steps.push({ id: Date.now(), text, suds, sessions: [] });
@@ -3984,6 +4020,13 @@ let ladderOpenId = null;
 function toggleLadderSession(id) {
   ladderOpenId = ladderOpenId === id ? null : id;
   renderLadder();
+  if (ladderOpenId) scrollStepIntoView('ldReward-' + id);
+}
+// Le palier ou le défi ouvert vient en haut de l'écran : sur un petit téléphone, l'intro et la liste
+// repoussaient sinon le formulaire (et son bouton) à deux écrans plus bas.
+function scrollStepIntoView(innerId) {
+  const step = document.getElementById(innerId)?.closest('.ladder-step');
+  if (step) requestAnimationFrame(() => step.scrollIntoView({ behavior: 'smooth', block: 'start' }));
 }
 // Séance d'exposition centrée sur la prédiction, en DEUX temps (Craske et al., 2014) :
 // 1) AVANT d'y aller, noter ce que je crains et à combien j'y crois (`s.pending`, gardé même si
@@ -4002,12 +4045,27 @@ function onBeliefSlider(el, valId) {
 function beliefTouched(el) {
   if (el.dataset.set === '1') return true;
   const g = el.closest('.range-group'); if (g) g.classList.add('range-missing');
+  fieldError(el, 'Place le curseur pour noter à combien tu y crois.');
+  return false;
+}
+// Champ obligatoire manquant : un message sous le champ (annoncé par les lecteurs d'écran), pas
+// seulement le curseur qui saute ou une couleur. Il disparaît dès qu'on corrige.
+function fieldError(el, msg) {
+  if (!el) return false;
+  const host = el.closest('.form-group, .range-group') || el.parentElement;
+  let p = host.querySelector(':scope > .field-error');
+  if (!p) { p = document.createElement('p'); p.className = 'field-error'; p.setAttribute('role', 'alert'); host.appendChild(p); }
+  p.textContent = msg;
+  el.setAttribute('aria-invalid', 'true');
+  const clear = () => { p.remove(); el.removeAttribute('aria-invalid'); el.removeEventListener('input', clear); };
+  el.addEventListener('input', clear);
   el.focus();
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   return false;
 }
 function startLadderSession(id) {
   const fear = document.getElementById(`ldFear-${id}`).value.trim();
-  if (!fear) { document.getElementById(`ldFear-${id}`).focus(); return; }
+  if (!fear) { fieldError(document.getElementById(`ldFear-${id}`), 'Écris ce que tu crains, en une phrase.'); return; }
   const before = document.getElementById(`ldBefore-${id}`);
   if (!beliefTouched(before)) return;
   const l = loadLadder();
@@ -4037,7 +4095,7 @@ function cancelLadderPending(id) {
 }
 function saveLadderSession(id) {
   const outcome = document.getElementById(`ldOutcome-${id}`).value.trim();
-  if (!outcome) { document.getElementById(`ldOutcome-${id}`).focus(); return; }
+  if (!outcome) { fieldError(document.getElementById(`ldOutcome-${id}`), "Note ce qui s'est passé, même en quelques mots."); return; }
   const l = loadLadder();
   const s = l.steps.find(x => x.id === id);
   if (!s || !s.pending) return;
@@ -4069,10 +4127,13 @@ function ladderSessionHtml(s) {
           <label for="ldBefore-${s.id}">À combien y crois-tu ? <span><span class="range-val" id="ldBeforeVal-${s.id}">–</span><span class="range-unit">/100</span></span></label>
           <input type="range" id="ldBefore-${s.id}" min="0" max="100" step="5" value="50" oninput="onBeliefSlider(this, 'ldBeforeVal-${s.id}')">
         </div>
-        <div class="form-group">
-          <label class="form-label" for="ldSafety-${s.id}">De quelle béquille vas-tu te passer ? <span class="optional">(facultatif)</span></label>
-          <input type="text" id="ldSafety-${s.id}" maxlength="120" placeholder="Ex. : téléphone en main, quelqu'un avec moi, m'asseoir près de la porte">
-        </div>
+        <details class="opt-fields">
+          <summary>La béquille dont tu te passes <span class="optional">(facultatif)</span></summary>
+          <div class="form-group">
+            <label class="form-label" for="ldSafety-${s.id}">De quelle béquille vas-tu te passer ?</label>
+            <input type="text" id="ldSafety-${s.id}" maxlength="120" placeholder="Ex. : téléphone en main, quelqu'un avec moi, m'asseoir près de la porte">
+          </div>
+        </details>
         <p class="pm-note">Tu reviendras noter ce qui s'est passé, une fois l'exposition faite.</p>
         <button class="btn btn-primary" onclick="startLadderSession(${s.id})">C'est noté, j'y vais</button>
         ${del}
@@ -4171,7 +4232,7 @@ function initAffirm() { renderAffirm(); renderAffirmRights(); setAffirmTab(takeV
 function addAffirmStep() {
   const el = document.getElementById('afStepText');
   const text = el.value.trim();
-  if (!text) { el.focus(); return; }
+  if (!text) { fieldError(el, 'Décris ce défi en quelques mots.'); return; }
   const a = loadAffirm();
   a.steps.push({ id: Date.now(), text, diff: +document.getElementById('afStepDiff').value, sessions: [] });
   a.steps.sort((x, y) => x.diff - y.diff);
@@ -4190,7 +4251,7 @@ function deleteAffirmStep(id) {
   renderAffirm();
   showUndoToast('Défi supprimé.', () => { const cur = loadAffirm(); cur.steps.splice(Math.min(idx, cur.steps.length), 0, removed); saveAffirm(cur); renderAffirm(); });
 }
-function toggleAffirmSession(id) { affirmOpenId = affirmOpenId === id ? null : id; renderAffirm(); }
+function toggleAffirmSession(id) { affirmOpenId = affirmOpenId === id ? null : id; renderAffirm(); if (affirmOpenId) scrollStepIntoView('afReward-' + id); }
 // Aide au message en « je » : quatre morceaux assemblés en une phrase, que la personne retouche.
 function toggleIMessage(id) { const b = document.getElementById(`afIm-${id}`); b.hidden = !b.hidden; }
 function composeIMessage(id) {
@@ -4204,7 +4265,7 @@ function composeIMessage(id) {
 }
 function startAffirmSession(id) {
   const fear = document.getElementById(`afFear-${id}`).value.trim();
-  if (!fear) { document.getElementById(`afFear-${id}`).focus(); return; }
+  if (!fear) { fieldError(document.getElementById(`afFear-${id}`), 'Écris ce que tu crains, en une phrase.'); return; }
   const before = document.getElementById(`afBefore-${id}`);
   if (!beliefTouched(before)) return;
   const a = loadAffirm();
@@ -4231,7 +4292,7 @@ function cancelAffirmPending(id) {
 }
 function saveAffirmSession(id) {
   const outcome = document.getElementById(`afOutcome-${id}`).value.trim();
-  if (!outcome) { document.getElementById(`afOutcome-${id}`).focus(); return; }
+  if (!outcome) { fieldError(document.getElementById(`afOutcome-${id}`), "Note ce qui s'est passé, même en quelques mots."); return; }
   const after = document.getElementById(`afAfter-${id}`);
   if (!beliefTouched(after)) return;
   const a = loadAffirm();
@@ -4270,10 +4331,13 @@ function affirmSessionHtml(st) {
             <button type="button" class="btn btn-secondary" onclick="composeIMessage(${st.id})">Composer ma phrase</button>
           </div>
         </div>
-        <div class="form-group">
-          <label class="form-label" for="afSafety-${st.id}">De quelle béquille vas-tu te passer ? <span class="optional">(facultatif)</span></label>
-          <input type="text" id="afSafety-${st.id}" maxlength="120" placeholder="Ex. : m'excuser plusieurs fois, me justifier longuement, sourire en disant non">
-        </div>
+        <details class="opt-fields">
+          <summary>La béquille dont tu te passes <span class="optional">(facultatif)</span></summary>
+          <div class="form-group">
+            <label class="form-label" for="afSafety-${st.id}">De quelle béquille vas-tu te passer ?</label>
+            <input type="text" id="afSafety-${st.id}" maxlength="120" placeholder="Ex. : m'excuser plusieurs fois, me justifier longuement, sourire en disant non">
+          </div>
+        </details>
         <p class="pm-note">Tu reviendras noter ce qui s'est passé, une fois que tu l'auras fait.</p>
         <button class="btn btn-primary" onclick="startAffirmSession(${st.id})">C'est préparé, j'y vais</button>
         ${del}
@@ -4946,7 +5010,7 @@ function showWorryHome() {
 function addWorry() {
   const el = document.getElementById('worryText');
   const t = (el.value || '').trim();
-  if (!t) { el.focus(); return; }
+  if (!t) { fieldError(el, "Écris ce qui t'inquiète, en quelques mots."); return; }
   const list = loadWorries();
   list.push({ id: Date.now(), t, d: ymd(), s: 'wait' });
   saveWorries(list);
@@ -5074,7 +5138,7 @@ function backToSort() {
 function saveWorryPlan() {
   const v = k => (document.getElementById(k).value || '').trim();
   const step = v('wsStep');
-  if (!step) { document.getElementById('wsStep').focus(); return; }
+  if (!step) { fieldError(document.getElementById('wsStep'), 'Écris ta première petite étape.'); return; }
   setWorryStatus('actuel', { problem: v('wsProblem'), ideas: v('wsIdeas'), choice: v('wsChoice'), step, when: v('wsWhen') || null });
   worrySorted.push('actuel');
   worryQueue.shift();
@@ -5618,7 +5682,7 @@ function editCard(i) {
 function saveCard() {
   const trigger = document.getElementById('cardTrigger').value.trim();
   const thought = document.getElementById('cardThought').value.trim();
-  if (!thought) return;
+  if (!thought) { fieldError(document.getElementById('cardThought'), 'Écris la phrase à relire.'); return; }
   const cards = loadCards();
   if (editingCardIndex !== null && cards[editingCardIndex]) {
     cards[editingCardIndex] = { ...cards[editingCardIndex], trigger: trigger || 'Moment difficile', thought };
@@ -6375,6 +6439,7 @@ function showTaskMore() {
 }
 function selectTaskKind(k) {
   taskKind = k;
+  document.querySelectorAll('#taskAddForm .field-error').forEach(e => e.remove());
   renderTaskKindChips();
   // « Autre » n'a pas d'exercice derrière : il faut décrire la tâche, donc on ouvre les précisions.
   const other = k === 'autre';
@@ -6391,6 +6456,7 @@ function openTaskForm() {
 }
 function toggleTaskForm() {
   const f = document.getElementById('taskAddForm');
+  f.querySelectorAll('.field-error').forEach(e => e.remove());
   const opening = !f.classList.contains('visible');
   taskKind = null;
   document.getElementById('taskMore').hidden = true;
@@ -6410,8 +6476,8 @@ function toggleTaskForm() {
 function saveTask() {
   const detail = document.getElementById('taskDetail').value.trim();
   if (!taskKind || (taskKind === 'autre' && !detail)) {
-    if (taskKind) { showTaskMore(); document.getElementById('taskDetail').placeholder = 'Décris la tâche ici'; }
-    (taskKind ? document.getElementById('taskDetail') : document.getElementById('taskKindChips').querySelector('button')).focus();
+    if (taskKind) { showTaskMore(); fieldError(document.getElementById('taskDetail'), 'Décris la tâche en quelques mots.'); }
+    else fieldError(document.getElementById('taskKindChips').querySelector('button'), "Choisis d'abord l'exercice.");
     return;
   }
   const tasks = loadTasks();
@@ -6483,7 +6549,7 @@ function renderTaches() {
       <span class="task-body">
         <strong>${escHtml(taskTitle(t))}</strong>
         ${t.detail && ex ? `<span class="task-detail">${escHtml(t.detail)}</span>` : ''}
-        <span class="task-progress" style="color:${color}">${progress}</span>
+        <span class="task-progress" style="--c:${color}">${progress}</span>
       </span>
       <span class="task-actions">
         ${complete ? '' : ex ? `<button class="btn task-btn" style="--c:${color}" onclick="openExercise('${t.kind}')">Faire</button>` : ''}
@@ -6887,7 +6953,9 @@ function toggleExpForm() {
     const today = new Date(); const max = new Date(); max.setDate(max.getDate() + 28);
     dateEl.min = ymd(today);
     dateEl.max = ymd(max);
-    document.getElementById('expBelief').focus();
+    f.querySelectorAll('.field-error').forEach(e => e.remove());
+    f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('expBelief').focus({ preventScroll: true });
   }
 }
 function saveExperiment() {
@@ -6898,7 +6966,8 @@ function saveExperiment() {
   const targetDate = document.getElementById('expDate').value || null;
   // La prédiction est requise : c'est elle que l'expérience confronte aux faits.
   const missing = !belief ? 'expBelief' : !prediction ? 'expPrediction' : !action ? 'expAction' : null;
-  if (missing) { document.getElementById(missing).focus(); return; }
+  const msgs = { expBelief: 'Écris la croyance à tester.', expPrediction: "Écris ce que tu crains qu'il se passe, concrètement.", expAction: 'Écris ce que tu vas faire, précisément.' };
+  if (missing) { fieldError(document.getElementById(missing), msgs[missing]); return; }
   if (!beliefTouched(document.getElementById('expBeliefStart'))) return;
   const safety = document.getElementById('expSafety').value.trim();
   const exps = loadExperiments();
@@ -6943,7 +7012,7 @@ function completeExperiment(id) {
   const endEl = document.getElementById('expBeliefEnd-' + id);
   const beliefEnd = +endEl.value;
   const learned = document.getElementById('expLearned-' + id).value.trim();
-  if (!obs) { document.getElementById('expObs-' + id).focus(); return; }
+  if (!obs) { fieldError(document.getElementById('expObs-' + id), "Note ce qui s'est réellement passé."); return; }
   if (!beliefTouched(endEl)) return;
   const exps = loadExperiments();
   const e = exps.find(x => x.id === id);

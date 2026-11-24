@@ -336,8 +336,10 @@ test('synthèse du suivi : pas de tendance avant 3 jours notés', () => {
 
 // ── Boussole des valeurs (ACT) ──
 
-test('VALUES_DOMAINS : 8 domaines complets, clés uniques, liens d\'écran valides', () => {
-  assert.strictEqual(C.VALUES_DOMAINS.length, 8);
+test('VALUES_DOMAINS : les 10 domaines du questionnaire de Wilson, complets, liens d\'écran valides', () => {
+  assert.strictEqual(C.VALUES_DOMAINS.length, 10);
+  assert.deepStrictEqual([...C.VALUES_DOMAINS.map(d => d.key)],
+    ['famille', 'amour', 'parent', 'amis', 'travail', 'formation', 'loisirs', 'spirituel', 'engagement', 'sante']);
   const keys = new Set();
   for (const d of C.VALUES_DOMAINS) {
     assert.ok(d.key && !keys.has(d.key), `clé dupliquée ou manquante : "${d.key}"`);

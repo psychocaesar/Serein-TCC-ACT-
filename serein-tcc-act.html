@@ -321,6 +321,11 @@ p { color: var(--color-muted); line-height: 1.6; font-size: 0.9rem; }
 .val-bar.align i { background: var(--color-muted); }
 .val-bar-num { width: 1.4rem; text-align: right; font-weight: 700; color: var(--color-text); font-family: var(--font-title); font-size: 0.8rem; }
 .val-feedback { font-size: 0.82rem; line-height: 1.45; margin-top: 0.55rem; }
+.val-words { font-size: 0.86rem; font-style: italic; color: var(--color-text); margin: -0.2rem 0 0.5rem; line-height: 1.4; }
+.val-ideas { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin-top: 0.5rem; }
+.val-ideas .suggestion-tags { margin-top: 0; }
+.tag.val-idea { cursor: pointer; font-family: var(--font-body); min-height: 32px; }
+.val-own-label { margin-top: 0.75rem; }
 
 /* ─── CARDS ─── */
 .card {
@@ -2382,7 +2387,11 @@ input[type="date"], input[type="tel"] {
           <span class="val-rate-emoji" id="valRateEmoji" aria-hidden="true"></span>
           <div><h2 id="valRateLabel"></h2><p id="valRateDesc"></p></div>
         </div>
-        <div class="suggestion-tags" id="valRateValues" aria-label="Exemples de valeurs de ce domaine"></div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="valWords">Ce qui compte pour toi ici, dans tes mots <span class="optional">(facultatif)</span></label>
+        <textarea id="valWords" rows="2" maxlength="160" placeholder="Ex. : être là pour eux, même quand je suis fatigué·e"></textarea>
+        <div class="val-ideas"><span class="optional">Des idées :</span><span class="suggestion-tags" id="valRateValues" role="group" aria-label="Exemples de valeurs, à ajouter à ton texte"></span></div>
       </div>
       <div class="range-group">
         <label for="valImp">Quelle importance accordes-tu à ce domaine ? <span><span class="range-val" id="valImpVal">–</span><span style="font-weight:400;color:var(--color-muted);font-size:0.8rem;">/10</span></span></label>
@@ -2405,6 +2414,8 @@ input[type="date"], input[type="tel"] {
         <div class="positive-action">
           <span class="pa-label">🧭 Une micro-action dans ce sens</span>
           <span id="valActionText" aria-live="polite"></span>
+          <label class="form-label val-own-label" for="valOwn">Ou ton propre petit pas, précis, dans cette direction</label>
+          <input type="text" id="valOwn" maxlength="80" placeholder="Ex. : Appeler ma sœur ce soir">
         </div>
         <div class="ms-main-actions" style="margin-top:0.9rem;" id="valActionBtns">
           <button class="btn btn-primary" onclick="valActionDone()" aria-label="C'est fait">C'est fait ✓</button>
@@ -4648,64 +4659,81 @@ function endWorrySession() {
 // ─── BOUSSOLE DES VALEURS (ACT) ───
 // Contenu clinique validé par César (VLQ / Bull's Eye adaptés au mobile). Les domaines sont
 // choisis par l'utilisateur (1-3) : un domaine non investi n'est jamais présenté comme un manque.
+// Les 10 domaines du questionnaire de valeurs du cours (adapté de Kelly Wilson, cours Psy.link ACT).
+// `desc` = sa question de guidage, tutoyée. Les valeurs ne sont que des exemples : la personne
+// écrit la sienne (`words`, facultatif), car les valeurs sont « strictement individualisées ».
 const VALUES_DOMAINS = [
-  { key: 'famille', emoji: '👨‍👩‍👧', label: 'Relations familiales', desc: 'Cultiver des liens authentiques et de soutien avec tes proches.',
+  { key: 'famille', emoji: '👨‍👩‍👧', label: 'Relations familiales', desc: 'Quel genre de frère, sœur, fils ou fille veux-tu être avec tes proches ?',
     values: ['Présence', 'Bienveillance', 'Soutien'], actions: [
       { text: 'Envoyer un message court de pensée affectueuse à un proche.' },
       { text: 'Appeler un membre de la famille pendant deux minutes.' },
-      { text: 'Noter un souvenir positif partagé avec un parent ou un enfant.' },
+      { text: 'Noter un souvenir positif partagé avec un proche.' },
       { text: 'Remercier un proche pour un geste récent, même simple.' },
     ] },
-  { key: 'amour', emoji: '💞', label: 'Vie amoureuse', desc: "Nourrir l'intimité, la complicité et la tendresse amoureuses.",
+  { key: 'amour', emoji: '💞', label: 'Couple & vie amoureuse', desc: 'Quel genre de partenaire veux-tu être, et quelle relation aimerais-tu construire ?',
     values: ['Écoute', 'Tendresse', 'Authenticité'], actions: [
-      { text: 'Faire un compliment sincère et factuel à ton ou ta partenaire.' },
+      { text: 'Faire un compliment sincère et précis à ton ou ta partenaire.' },
       { text: 'Proposer une activité de détente commune pour plus tard.' },
       { text: "Prendre un instant pour exprimer de la gratitude à l'autre." },
       { text: 'Préparer une attention simple, comme un thé ou un café.' },
     ] },
-  { key: 'amis', emoji: '🤝', label: 'Amis & vie sociale', desc: "Partager des moments, s'ouvrir aux autres et cultiver l'amitié.",
+  { key: 'parent', emoji: '🧸', label: 'Être parent', desc: 'Quel genre de parent veux-tu être, et quels liens aimerais-tu tisser avec tes enfants ?',
+    values: ['Patience', 'Présence', 'Encouragement'], actions: [
+      { text: "Passer dix minutes avec ton enfant sur ce qu'il aime, sans écran." },
+      { text: "Lui dire une chose précise que tu as appréciée chez lui aujourd'hui." },
+      { text: "L'écouter raconter sa journée jusqu'au bout, sans corriger." },
+      { text: 'Prévoir un petit moment rien que tous les deux cette semaine.' },
+    ] },
+  { key: 'amis', emoji: '🤝', label: 'Amis & vie sociale', desc: "Quel ami ou quelle amie veux-tu être, et quelles amitiés aimerais-tu faire grandir ?",
     values: ['Partage', 'Loyauté', 'Curiosité'], actions: [
       { text: 'Répondre à un message ou une invitation restée en suspens.' },
       { text: 'Initier une discussion brève avec une connaissance ou un collègue.' },
       { text: 'Lancer une proposition de café ou de promenade rapide.' },
       { text: "Sourire et saluer un voisin lors d'un croisement." },
     ] },
-  { key: 'travail', emoji: '💼', label: 'Vie professionnelle', desc: "S'investir dans une activité ou un métier qui fait sens.",
+  { key: 'travail', emoji: '💼', label: 'Travail', desc: "Quel genre de professionnel·le veux-tu être, et qu'est-ce qui donnerait plus de sens à ton travail ?",
     values: ['Compétence', 'Coopération', 'Créativité'], actions: [
-      { text: 'Ranger un tiroir ou une zone de ton espace de travail.' },
+      { text: 'Faire une tâche, même petite, avec le soin que tu aimerais y mettre.' },
       { text: "Demander de l'aide à un collègue pour une petite tâche." },
       { text: 'Noter une réussite précise ou un apprentissage de la journée.' },
       { text: 'Planifier une seule tâche prioritaire pour la prochaine heure.' },
     ] },
-  { key: 'loisirs', emoji: '🎨', label: 'Loisirs & créativité', desc: "S'accorder des moments de plaisir, de découverte et d'expression.",
-    values: ['Curiosité', 'Amusement', 'Apprentissage'], actions: [
+  { key: 'formation', emoji: '📚', label: 'Apprendre & se former', desc: "Qu'aimerais-tu apprendre, comprendre ou savoir faire, et quel genre d'apprenant·e veux-tu être ?",
+    values: ['Curiosité', 'Persévérance', 'Ouverture'], actions: [
+      { text: "Lire cinq minutes sur un sujet qui t'intéresse." },
+      { text: "Noter une question que tu aimerais creuser." },
+      { text: 'Reprendre dix minutes une compétence laissée de côté.' },
+      { text: "Noter une découverte faite sur ton propre fonctionnement aujourd'hui." },
+    ] },
+  { key: 'loisirs', emoji: '🎨', label: 'Loisirs & plaisir', desc: "Qu'est-ce qui te détend, t'amuse, te donne envie, et que voudrais-tu commencer ?",
+    values: ['Curiosité', 'Amusement', 'Créativité'], actions: [
       { text: 'Dessiner ou gribouiller sur un papier pendant deux minutes.' },
       { text: "Écouter une musique qui t'inspire ou te détend." },
-      { text: 'Lire une seule page d\'un livre que tu apprécies.' },
-      { text: 'Faire un étirement lent pour ressentir tes muscles.' },
+      { text: "Lire une seule page d'un livre que tu apprécies." },
+      { text: 'Réserver un moment cette semaine pour une activité que tu aimes.' },
     ] },
-  { key: 'sante', emoji: '🌿', label: 'Santé & bien-être', desc: "Prendre soin de ton corps, de ton énergie et de ton équilibre.",
-    values: ['Respect de soi', 'Vitalité', 'Équilibre'], actions: [
-      { text: 'Faire trois cycles de respiration ventrale consciente.', screen: 'calm' },
-      { text: 'Scanner tes sensations physiques actuelles, sans les juger.', screen: 'calm' },
-      { text: "Marcher quelques minutes, même à l'intérieur, pour bouger." },
-      { text: 'Prévoir une vraie pause dans ta journée, même courte.' },
+  { key: 'spirituel', emoji: '🕊️', label: 'Spiritualité', desc: "À ta définition : une pratique, un lien avec la nature, ce qui te dépasse et te relie.",
+    values: ['Sagesse', 'Gratitude', 'Sérénité'], actions: [
+      { text: 'Lire une citation inspirante ou un court texte qui te parle.' },
+      { text: 'Observer un élément naturel (plante, ciel) pendant deux minutes.' },
+      { text: 'Prendre deux minutes de silence, sans écran.' },
+      { text: 'Exprimer mentalement de la gratitude pour un aspect de la vie.' },
     ] },
   // Micro-actions volontairement physiques et locales (pas de pétition/actualités en ligne :
   // trou de lapin anxiogène pour ce public, et l'app perd la main).
-  { key: 'engagement', emoji: '🌍', label: 'Engagement & citoyenneté', desc: "Contribuer à la vie de la cité, à l'entraide ou à l'environnement.",
+  { key: 'engagement', emoji: '🌍', label: 'Citoyenneté & environnement', desc: "Comment aimerais-tu contribuer autour de toi : ta communauté, ton quartier, l'environnement ?",
     values: ['Entraide', 'Respect', 'Durabilité'], actions: [
       { text: 'Trier correctement un déchet ou ranger un objet qui traîne.' },
       { text: 'Mettre de côté un vêtement ou un objet à donner.' },
       { text: "Prendre des nouvelles d'une personne isolée ou seule." },
       { text: "Tenir la porte ou aider quelqu'un avec un geste simple." },
     ] },
-  { key: 'spirituel', emoji: '🕊️', label: 'Vie spirituelle & croissance', desc: 'Nourrir ton monde intérieur, ta philosophie de vie et ton évolution.',
-    values: ['Sagesse', 'Curiosité', 'Sérénité'], actions: [
-      { text: 'Lire une citation inspirante ou un court texte philosophique.' },
-      { text: 'Observer un élément naturel (plante, ciel) pendant deux minutes.' },
-      { text: 'Noter une découverte faite sur ton propre fonctionnement aujourd\'hui.' },
-      { text: 'Exprimer mentalement de la gratitude pour un aspect de la vie.' },
+  { key: 'sante', emoji: '🌿', label: 'Santé & bien-être', desc: 'Comment veux-tu prendre soin de ton corps : sommeil, alimentation, mouvement ?',
+    values: ['Respect de soi', 'Vitalité', 'Équilibre'], actions: [
+      { text: 'Faire quelques minutes de respiration lente.', screen: 'calm' },
+      { text: 'Te coucher un quart d\'heure plus tôt ce soir.' },
+      { text: "Marcher quelques minutes, même à l'intérieur, pour bouger." },
+      { text: 'Prévoir une vraie pause dans ta journée, même courte.' },
     ] },
 ];
 const VALUES_FEEDBACK = {
@@ -4817,7 +4845,11 @@ function renderValRate() {
   document.getElementById('valRateEmoji').textContent = d.emoji;
   document.getElementById('valRateLabel').textContent = d.label;
   document.getElementById('valRateDesc').textContent = d.desc;
-  document.getElementById('valRateValues').innerHTML = d.values.map(v => `<span class="tag">${v}</span>`).join('');
+  document.getElementById('valRateValues').innerHTML = d.values.map((v, i) =>
+    `<button type="button" class="tag val-idea" onclick="addValIdea(${i})">+ ${escHtml(v)}</button>`).join('');
+  // Refaire l'exercice : on retrouve ce qu'on avait écrit pour ce domaine.
+  const prev = (valPrevRatings || []).find(r => r.key === d.key);
+  document.getElementById('valWords').value = prev && prev.words ? prev.words : '';
   // Curseurs au centre mais « – » pour chaque domaine : sans ça, un simple « Continuer » donnait
   // 5/5, donc « Tes actes et tes valeurs sont en harmonie », sans que rien n'ait été coté.
   valSet = { imp: false, align: false };
@@ -4825,6 +4857,17 @@ function renderValRate() {
   setValSlider('valAlign', 5);
   updateValRateBtn();
 }
+// Ajoute une valeur-exemple au texte, sans doublon : un point de départ, pas une réponse.
+function addValIdea(i) {
+  const v = valDomain(valState.chosen[valState.idx]).values[i];
+  if (!v) return;
+  const el = document.getElementById('valWords');
+  const cur = el.value.trim();
+  if (cur.toLowerCase().includes(v.toLowerCase())) return;
+  el.value = cur ? `${cur.replace(/[,.;]\s*$/, '')}, ${v.toLowerCase()}` : v;
+  Haptics.light();
+}
+let valPrevRatings = null; // dernière boussole enregistrée, pour préremplir les mots en la refaisant
 function setValSlider(id, v) {
   document.getElementById(id).value = v;
   document.getElementById(id + 'Val').textContent = '–';
@@ -4847,6 +4890,7 @@ function valRateNext() {
     key: valState.chosen[valState.idx],
     imp: +document.getElementById('valImp').value,
     align: +document.getElementById('valAlign').value,
+    words: document.getElementById('valWords').value.trim(),
   });
   valState.idx++;
   if (valState.idx < valState.chosen.length) { renderValRate(); Haptics.light(); return; }
@@ -4861,6 +4905,7 @@ function renderValResult() {
     const d = valDomain(r.key);
     return `<div class="val-row">
       <div class="val-row-title">${d.emoji} ${d.label}</div>
+      ${r.words ? `<p class="val-words">«&nbsp;${escHtml(r.words)}&nbsp;»</p>` : ''}
       <div class="val-bar-line"><span class="val-bar-label">Importance</span><div class="val-bar"><i style="width:${r.imp * 10}%"></i></div><span class="val-bar-num">${r.imp}</span></div>
       <div class="val-bar-line"><span class="val-bar-label">Actions</span><div class="val-bar align"><i style="width:${r.align * 10}%"></i></div><span class="val-bar-num">${r.align}</span></div>
       <p class="val-feedback">${valuesFeedbackFor(r.key, r.imp, r.align)}</p>
@@ -4870,9 +4915,9 @@ function renderValResult() {
   const d = valDomain(rating.key);
   valFocusKey = rating.key;
   document.getElementById('valFocusTitle').textContent = `${d.emoji} Ton cap : ${d.label}`;
-  document.getElementById('valFocusText').textContent = mode === 'ecart'
+  document.getElementById('valFocusText').textContent = (rating.words ? `Ce qui compte pour toi\u00a0: «\u00a0${rating.words}\u00a0». ` : '') + (mode === 'ecart'
     ? "C'est le domaine où l'écart entre ce qui compte et tes actions est le plus grand. Un tout petit pas suffit pour commencer à le réduire."
-    : 'Ta boussole est plutôt bien orientée. Continue de nourrir ce qui compte le plus pour toi :';
+    : 'Ta boussole est plutôt bien orientée. Continue de nourrir ce qui compte le plus pour toi :');
   valActionIdx = Math.floor(Math.random() * d.actions.length); // variété entre les visites
   renderValAction();
   document.getElementById('valActionBtns').hidden = false;
@@ -4889,10 +4934,18 @@ function valActionGo() {
   if (a.screen) navigateTo(a.screen);
 }
 function valActionDone() {
+  const ownEl = document.getElementById('valOwn');
+  const own = (ownEl.value || '').trim();
+  const action = own || valDomain(valFocusKey).actions[valActionIdx % valDomain(valFocusKey).actions.length].text;
   document.getElementById('valDoneText').textContent = VALUES_PRAISE[Math.floor(Math.random() * VALUES_PRAISE.length)];
   document.getElementById('valActionBtns').hidden = true;
   document.getElementById('valDone').hidden = false;
   logPractice('valeurs');
+  // Comme « Un petit pas » : l'action faite et son domaine restent sur le carreau (a, v).
+  const log = loadPractice();
+  const last = log[log.length - 1];
+  if (last && last.k === 'valeurs') { last.a = action; last.v = valFocusKey; Store.set(PRACTICE_KEY, JSON.stringify(log)); }
+  ownEl.value = '';
   Haptics.medium();
 }
 function valActionRestart() {
@@ -4903,6 +4956,7 @@ function valActionRestart() {
 function valRestart() {
   // Repart du choix des domaines en gardant la dernière sélection pré-cochée
   // (re-noter les mêmes domaines une autre semaine est l'usage attendu de l'outil).
+  valPrevRatings = valState.ratings.slice();
   valState = { chosen: valState.ratings.map(r => r.key), idx: 0, ratings: [] };
   renderValDomainGrid();
   updateValSelectBtn();

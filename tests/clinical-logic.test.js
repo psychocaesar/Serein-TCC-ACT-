@@ -263,6 +263,15 @@ test('petit pas prévu : le plus ancien dû aujourd\'hui ou en retard ; passe ap
   assert.strictEqual(P({ dueStep: due, pendingExposure: { id: 1, text: 'x' } }).screen, 'ladder');
 });
 
+test('récap : un petit pas fait en partie est dit comme tel', () => {
+  const lines = [...C.buildRecapLines({ since: '2026-11-24', practice: [
+    { d: '2026-11-30', k: 'petitpas', a: 'Marcher 20 min', part: true, p: 4, m: 6 },
+    { d: '2026-11-30', k: 'petitpas', a: 'Appeler ma sœur' },
+  ] })];
+  assert.ok(lines.some(l => /Marcher 20 min \(en partie\)/.test(l)), lines.join('\n'));
+  assert.ok(lines.some(l => l === '- Appeler ma sœur'));
+});
+
 test('pratique du jour : une exposition en cours passe après le psy', () => {
   const exp = { id: 7, text: 'Deux stations' };
   const r = P({ mood: 5, pendingExposure: exp, dueExperiment: { belief: 'x' } });
@@ -272,21 +281,33 @@ test('pratique du jour : une exposition en cours passe après le psy', () => {
   assert.strictEqual(P({ pendingExposure: exp, tasks: [{ kind: 'journal', count: 0, target: 1 }] }).source, 'psy');
 });
 
-test('pratique du jour : humeur très basse → un petit pas (jamais le journal), et le SOS rappelé', () => {
+test('pratique du jour : humeur très basse → jamais le journal ; angoisse → respirer d\'abord (SOS), sinon un petit pas', () => {
   for (let m = 0; m <= 3; m++) {
-    for (const tags of [[], ['Stress'], ['Rumination'], ['Colère'], ['Inquiétude'], ['Stress', 'Tristesse']]) {
+    for (const tags of [['Stress'], ['Colère'], ['Inquiétude'], ['Stress', 'Tristesse']]) {
+      const r = P({ mood: m, tags });
+      assert.strictEqual(r.crisis, 'anx', `humeur ${m} ${tags} -> respirer d'abord`);
+      assert.strictEqual(r.screen, 'home');
+      assert.notStrictEqual(r.kind, 'journal');
+    }
+    for (const tags of [[], ['Tristesse'], ['Fatigue'], ['Rumination']]) {
       const r = P({ mood: m, tags });
       assert.strictEqual(r.kind, 'petitpas', `humeur ${m} ${tags} -> ${r.kind}`);
       assert.strictEqual(r.sos, true, 'lien discret vers le SOS');
     }
   }
   assert.ok(!P({ mood: 5 }).sos, 'pas de rappel du SOS hors détresse');
+  assert.ok(!P({ mood: 5, tags: ['Stress'] }).crisis, 'hors détresse, pas de SOS proposé');
+  assert.strictEqual(P({ mood: 2, tags: ['Stress'], pendingExposure: { id: 1, text: 'x' }, dueStep: { a: 'y' } }).crisis, 'anx', "respirer d'abord, avant une exposition ou un pas en attente");
+  assert.strictEqual(P({ mood: 2, tags: ['Stress'], tasks: [{ kind: 'journal', count: 0, target: 1 }] }).source, 'psy', 'seul le psy passe devant');
 });
 
 test('pratique du jour : routage par ce qui domine (humeur moyenne)', () => {
   assert.strictEqual(P({ mood: 5, tags: ['Fatigue'] }).kind, 'petitpas');
   assert.strictEqual(P({ mood: 5, tags: ['Tristesse'] }).kind, 'petitpas');
-  for (const t of ['Stress', 'Colère', 'Inquiétude', 'Rumination']) assert.strictEqual(P({ mood: 5, tags: [t] }).kind, 'journal', t);
+  // Rumination : sa fonction, pas son contenu (activation comportementale) → revenir à une action.
+  assert.strictEqual(P({ mood: 5, tags: ['Rumination'] }).kind, 'petitpas');
+  assert.strictEqual(P({ mood: 5, tags: ['Rumination', 'Stress'] }).kind, 'petitpas');
+  for (const t of ['Stress', 'Colère', 'Inquiétude']) assert.strictEqual(P({ mood: 5, tags: [t] }).kind, 'journal', t);
   assert.strictEqual(P({ mood: 5, tags: [] }).kind, 'journal');
   assert.ok(P({ mood: 5, tags: ['Stress'] }).byTag, 'ce qui domine peut garder un de ses exercices');
 });

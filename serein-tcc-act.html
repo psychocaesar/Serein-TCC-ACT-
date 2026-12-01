@@ -1812,6 +1812,119 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
 .ob-hint a { color: var(--color-primary); }
 .onboarding-box { background: var(--color-bg); }
 .ob-step-icon { background: transparent !important; border: 1px solid var(--color-border); }
+
+.field-hint { font-size: 0.82rem; color: var(--color-muted); margin: 0.35rem 0 0; line-height: 1.4; }
+
+.ms-parade { font-family: var(--font-serif); font-style: italic; font-size: 0.9rem; color: var(--color-text); }
+.ms-planned-actions { flex-wrap: wrap; }
+.ms-remind { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; margin-top: 0.9rem; font-size: 0.92rem; }
+.ms-remind input { width: 20px; height: 20px; accent-color: var(--color-primary); }
+
+/* ═══ MOUVEMENT ET MATIÈRE (décembre 2026, d'après les principes d'Atoms : un objet central qu'on
+   touche, des formes organiques, un geste pour valider, un moment de fin). Tout s'éteint avec
+   « réduire les animations » (règle globale prefers-reduced-motion plus haut). ═══ */
+
+/* Grain de papier, très léger, sur toute l'app */
+body::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 2000; opacity: 0.07; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.15 0 0 0 0 0.12 0 0 0 0 0.08 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[data-theme="dark"] body::after { mix-blend-mode: screen; opacity: 0.05; }
+
+/* Entrée des écrans : le contenu monte doucement, élément par élément */
+@keyframes riseIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.screen.active > * { animation: riseIn 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.screen.active > *:nth-child(2) { animation-delay: 0.05s; }
+.screen.active > *:nth-child(3) { animation-delay: 0.1s; }
+.screen.active > *:nth-child(4) { animation-delay: 0.15s; }
+.screen.active > *:nth-child(5) { animation-delay: 0.2s; }
+.screen.active > *:nth-child(n+6) { animation-delay: 0.25s; }
+
+/* Les traits d'encre se dessinent */
+@keyframes inkDraw { to { stroke-dashoffset: 0; } }
+.ink-illus path, .ob-mark path { stroke-dasharray: 420; stroke-dashoffset: 420; animation: inkDraw 1.6s cubic-bezier(0.6, 0, 0.3, 1) 0.15s forwards; }
+.ob-mark path:nth-of-type(2) { animation-delay: 0.6s; }
+.ob-mark path:nth-of-type(3) { animation-delay: 1.3s; }
+@keyframes inkDot { from { transform: scale(0); } to { transform: scale(1); } }
+.ink-illus circle { transform-box: fill-box; transform-origin: center; animation: inkDot 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.4s both; }
+
+/* Le galet : une forme organique, cinq variantes */
+.pebble { display: inline-block; background: color-mix(in srgb, var(--c, #d8b78a) 82%, #f5f0e7);
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,0.08), inset 0 2px 1px rgba(255,255,255,0.35); }
+.pebble.p0 { border-radius: 48% 52% 46% 54% / 55% 47% 53% 45%; transform: rotate(-4deg); }
+.pebble.p1 { border-radius: 55% 45% 50% 50% / 46% 54% 46% 54%; transform: rotate(3deg); }
+.pebble.p2 { border-radius: 44% 56% 58% 42% / 50% 44% 56% 50%; transform: rotate(-1deg); }
+.pebble.p3 { border-radius: 52% 48% 42% 58% / 58% 52% 48% 42%; transform: rotate(5deg); }
+.pebble.p4 { border-radius: 46% 54% 52% 48% / 44% 58% 42% 56%; transform: rotate(-6deg); }
+
+/* Accueil : la pratique du jour devient l'objet central, un grand galet de papier */
+#screen-home #practiceCard {
+  --sh: rgba(37,48,42,0.42);
+  margin-top: 1.1rem; padding: 1.7rem 1.4rem 1.4rem; text-align: center; align-items: center;
+  background: color-mix(in srgb, var(--c) 13%, var(--color-surface)); border: 0;
+  border-radius: 42px 36px 44px 34px / 36px 44px 34px 42px;
+  box-shadow: 0 26px 44px -30px var(--sh), 0 2px 0 rgba(255,255,255,0.55) inset;
+  transition: transform 0.25s ease;
+}
+[data-theme="dark"] #screen-home #practiceCard { --sh: rgba(0,0,0,0.7); box-shadow: 0 26px 44px -26px var(--sh), 0 1px 0 rgba(255,255,255,0.06) inset; }
+#screen-home #practiceCard:active { transform: scale(0.985); }
+.practice-pebble { width: 30px; height: 26px; margin-bottom: 0.4rem; }
+#practiceCard .practice-title { font-size: 1.5rem; }
+#practiceCard .practice-detail { max-width: 30ch; }
+#practiceCard .practice-go { width: 100%; }
+#practiceCard .practice-also { text-align: left; }
+@keyframes dotPop { 0% { transform: scale(0.6); } 60% { transform: scale(1.45); } 100% { transform: scale(1.25); } }
+.mood-dot.on span { animation: dotPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+/* Exercices : des galets plutôt que des tuiles */
+.hub-card { border: 0; border-radius: 30px 24px 32px 26px / 26px 32px 24px 30px; box-shadow: 0 16px 30px -24px rgba(37,48,42,0.4); }
+[data-theme="dark"] .hub-card { box-shadow: 0 16px 30px -20px rgba(0,0,0,0.75); }
+.hub-card .ex-icon { border-radius: 48% 52% 46% 54% / 55% 47% 53% 45%; }
+
+/* Ton chemin : les galets se posent les uns après les autres */
+.mosaic { gap: 7px 6px; }
+.mosaic-tile.pebble { border: 0; padding: 0; animation: pebbleIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i, 0) * 22ms) both; }
+.mosaic-tile.pebble.next { background: transparent; box-shadow: none; outline: 1.5px dashed var(--color-border-strong); outline-offset: -2px; animation: none; }
+.mosaic-tile.pebble.sel { box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-text); }
+@keyframes pebbleIn { from { opacity: 0; transform: translateY(-10px) scale(0.6); } }
+.tile-reward-tiles span { border-radius: 48% 52% 46% 54% / 55% 47% 53% 45%; }
+
+/* Maintenir pour valider : un trait d'encre remplit le bouton */
+.hold-btn { position: relative; overflow: hidden; isolation: isolate; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.hold-btn::before { content: ''; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: 0.22; transform: scaleX(0); transform-origin: left; transition: transform 0.2s ease; }
+.hold-btn.holding::before { transform: scaleX(1); transition: transform 0.75s linear; }
+.hold-btn.held { animation: heldPulse 0.5s ease; }
+@keyframes heldPulse { 40% { transform: scale(1.04); } }
+.hold-hint { font-size: 0.82rem; color: var(--color-muted); text-align: center; margin: 0.4rem 0 0; font-family: var(--font-serif); font-style: italic; }
+
+/* Moment de fin : un galet tombe et se pose au bout du chemin */
+.done-moment { position: fixed; inset: 0; z-index: 1500; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 2rem 1.75rem calc(env(safe-area-inset-bottom) + 2rem); background: var(--color-bg); text-align: center; }
+.done-moment.visible { display: flex; animation: fadeIn 0.35s ease both; }
+.done-path { display: flex; align-items: flex-end; justify-content: center; gap: 8px; min-height: 90px; margin-bottom: 1.4rem; }
+.done-path .pebble { width: 30px; height: 26px; opacity: 0.9; }
+.done-path .pebble.new { width: 46px; height: 40px; opacity: 1; animation: pebbleDrop 0.9s cubic-bezier(0.3, 0, 0.3, 1) 0.15s both; }
+@keyframes pebbleDrop {
+  0% { transform: translateY(-140px) rotate(-20deg); opacity: 0; }
+  55% { transform: translateY(0) rotate(4deg) scale(1.08, 0.86); opacity: 1; }
+  72% { transform: translateY(-14px) rotate(-2deg) scale(0.96, 1.05); }
+  86% { transform: translateY(0) scale(1.03, 0.97); }
+  100% { transform: translateY(0) rotate(-3deg); }
+}
+.done-title { font-size: 1.9rem; animation: riseIn 0.6s ease 0.55s both; }
+.done-line { font-family: var(--font-serif); font-style: italic; font-size: 1.1rem; max-width: 28ch; animation: riseIn 0.6s ease 0.7s both; }
+.done-count { font-size: 0.85rem; color: var(--color-muted); animation: riseIn 0.6s ease 0.85s both; }
+.done-go { margin-top: 1.6rem; max-width: 320px; animation: riseIn 0.6s ease 1s both; }
+
+/* Finitions : le chemin ondule, les puces de légende sont des galets */
+.recap-num { white-space: nowrap; }
+.tile-dot { border-radius: 48% 52% 46% 54% / 55% 47% 53% 45%; width: 12px; height: 11px; }
+.mosaic-tile.pebble:nth-child(4n+2) { translate: 0 3px; }
+.mosaic-tile.pebble:nth-child(4n+3) { translate: 0 5px; }
+.mosaic-tile.pebble:nth-child(4n+4) { translate: 0 2px; }
+.done-path .pebble:nth-child(odd) { translate: 0 -6px; }
+.done-path .pebble:nth-child(3n) { translate: 0 4px; }
+.done-path .pebble.new { translate: 0 0; }
 </style>
 </head>
 <body>
@@ -1862,6 +1975,7 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
   <div class="crisis-dark" id="crisisDark" hidden>
     <h2 class="crisis-q">Tu n'as pas à rester seul·e avec ça.</h2>
     <p class="crisis-dark-text">Ce que tu ressens est très lourd, et ça peut changer. Parler à quelqu'un, maintenant, c'est déjà agir.</p>
+    <p class="crisis-dark-text">Tu n'as rien à décider maintenant. Ce moment peut passer : donne-lui du temps, avec quelqu'un.</p>
     <p class="crisis-dark-text">Au 3114, des professionnels formés répondent, jour et nuit, gratuitement.</p>
     <p class="crisis-dark-text">Si tu le peux, éloigne de toi ce qui pourrait te faire du mal, ou demande à quelqu'un de le garder.</p>
     <button class="link-btn crisis-back" onclick="crisisPath(null)">‹ Revenir au choix</button>
@@ -1910,6 +2024,15 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
   <p id="lockStatusText">Authentifie-toi pour continuer.</p>
   <button class="btn btn-primary" onclick="attemptUnlock()" aria-label="Déverrouiller l'application">Déverrouiller</button>
   <button class="btn btn-ghost" id="lockFallbackBtn" onclick="disableLockAndContinue()" hidden aria-label="Désactiver le verrouillage et continuer">Désactiver le verrou et continuer</button>
+</div>
+
+<!-- ─── MOMENT DE FIN : un galet se pose sur le chemin (après un exercice mené au bout) ─── -->
+<div class="done-moment" id="doneMoment" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+  <div class="done-path" id="donePath" aria-hidden="true"></div>
+  <h2 class="done-title" id="doneTitle">Un galet de plus.</h2>
+  <p class="done-line" id="doneLine"></p>
+  <p class="done-count" id="doneCount"></p>
+  <button class="btn btn-primary done-go" onclick="hideDoneMoment()">Continuer</button>
 </div>
 
 <!-- ─── TOAST ANNULER (suppression cartes/journal/journal positif) ─── -->
@@ -2059,11 +2182,7 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
       <div class="step" id="step-4">
         <h2 class="journal-q">Regardons cette pensée de plus près.</h2>
         <blockquote class="journal-quote" id="thoughtEcho"></blockquote>
-        <div class="section-title">Des pièges que tu y reconnais <span class="optional">(jusqu'à 3, facultatif)</span></div>
-        <div class="trap-chips" id="journalTrapChips" role="group" aria-label="Pièges de pensée"></div>
-        <div class="trap-hint" id="journalTrapHint"></div>
-        <div class="trap-explain" id="journalTrapExplain" aria-live="polite"></div>
-        <div class="section-title mt-2">Comme un enquêteur</div>
+        <div class="section-title">Comme un enquêteur</div>
         <div class="form-group">
           <label class="form-label" for="evidenceFor">Ce qui va dans son sens</label>
           <textarea id="evidenceFor" rows="3" placeholder="Il répond d'habitude dans l'heure." oninput="saveJournalDraft()"></textarea>
@@ -2072,6 +2191,10 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
           <label class="form-label" for="evidenceAgainst">Ce qui la contredit</label>
           <textarea id="evidenceAgainst" rows="3" placeholder="On a ri ensemble samedi. Il m'a dit être débordé cette semaine." oninput="saveJournalDraft()"></textarea>
         </div>
+        <div class="section-title mt-2">Des pièges que tu y reconnais <span class="optional">(jusqu'à 3, facultatif)</span></div>
+        <div class="trap-chips" id="journalTrapChips" role="group" aria-label="Pièges de pensée"></div>
+        <div class="trap-hint" id="journalTrapHint"></div>
+        <div class="trap-explain" id="journalTrapExplain" aria-live="polite"></div>
         <div class="decat-block" id="decatBlock" hidden>
           <div class="section-title">Et si le pire arrivait ?</div>
           <div class="form-group">
@@ -2137,7 +2260,7 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
         </div>
         <div class="row mt-2">
           <button class="btn btn-ghost" onclick="journalStep(4)">Retour</button>
-          <button class="btn btn-primary" onclick="finishJournal()">Terminer</button>
+          <button class="btn btn-primary hold-btn" data-hold="finishJournal">Terminer</button>
         </div>
       </div>
     </div>
@@ -2172,7 +2295,7 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
     <p class="calm-frame">Quelques minutes pour ralentir. Suis le cercle, à ton rythme.</p>
     <details class="onboarding-tip">
       <summary>À savoir</summary>
-      <div class="tip-body"><p>Respirer lentement aide à se réguler, et ça s'entraîne. Le but n'est pas de faire disparaître l'anxiété à tout prix : elle a le droit d'être là.</p><p>Pendant une exposition, laisse la respiration de côté.</p></div>
+      <div class="tip-body"><p>Respirer lentement aide à se réguler, et ça s'entraîne. Le but n'est pas de faire disparaître l'anxiété à tout prix : elle a le droit d'être là.</p><p>Pendant une exposition, laisse la respiration (et l'ancrage) de côté : ils deviendraient une béquille.</p></div>
     </details>
 
     <div class="breath-choice">
@@ -2319,7 +2442,7 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
         <ul class="tip-list">
           <li><strong>Progressive</strong> : commence par ce qui fait <em>un peu</em> peur.</li>
           <li><strong>Avec une question</strong> : avant, note ce que tu crains ; après, ce qui s'est vraiment passé.</li>
-          <li><strong>Sans béquille</strong> : ni téléphone en main, ni distraction, ni exercice de respiration pendant l'exposition. C'est en restant avec la peur qu'on apprend.</li>
+          <li><strong>Sans béquille</strong> : ni téléphone en main, ni distraction. Pendant l'exposition, laisse aussi de côté la respiration, l'ancrage et les cartes à relire : ils serviraient de béquille. C'est en restant avec la peur qu'on apprend.</li>
           <li><strong>Varie</strong> les lieux, les moments, les personnes présentes.</li>
           <li><strong>Passer au palier suivant</strong> : quand tu crois nettement moins à ta prédiction sur ce palier, même si la peur est encore là.</li>
           <li>Si la peur revient un jour, ce n'est pas un échec : c'est fréquent, il suffit de reprendre les paliers.</li>
@@ -2634,12 +2757,21 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
           <input type="date" id="msWhenDate" aria-label="Le jour">
           <input type="time" id="msWhenTime" aria-label="L'heure (facultatif)">
         </div>
+        <label class="ms-sent-label" for="msWhere">Où <span class="optional">(facultatif)</span></label>
+        <input type="text" id="msWhere" class="sentence-field" maxlength="60" placeholder="au parc, près de chez moi">
         <label class="ms-sent-label" for="msWhy">Parce que ça compte pour moi <span class="optional">(facultatif)</span></label>
         <input type="text" id="msWhy" class="sentence-field" maxlength="80" placeholder="être là pour les miens">
+        <!-- Prévoir l'obstacle et la parade (cours d'activation comportementale, leçon 16 : étape
+             « obligatoire » ; ici facultative, mais visible). -->
+        <label class="ms-sent-label" for="msObstacle">Ce qui pourrait m'en empêcher <span class="optional">(facultatif)</span></label>
+        <input type="text" id="msObstacle" class="sentence-field" maxlength="80" placeholder="la fatigue en rentrant">
+        <label class="ms-sent-label" for="msParade">Alors je…</label>
+        <input type="text" id="msParade" class="sentence-field" maxlength="80" placeholder="prépare mes affaires la veille">
+        <label class="ms-remind" id="msRemindRow"><input type="checkbox" id="msRemind"> Me le rappeler le moment venu</label>
       </div>
       <div class="ms-main-actions">
         <button class="btn btn-primary" onclick="planMicroStep()">Le prévoir</button>
-        <button class="btn btn-ghost" onclick="microStepDone()">Je le fais maintenant</button>
+        <button class="btn btn-ghost hold-btn" data-hold="microStepDone">Je l'ai fait, là</button>
       </div>
     </div>
 
@@ -2921,10 +3053,10 @@ input.sentence-field:focus, textarea.sentence-field:focus { outline: none; borde
 
     <div class="card mosaic-card">
       <div class="card-head">
-        <h2>Ta mosaïque</h2>
+        <h2>Ton <em>chemin</em></h2>
         <span class="card-head-meta" id="mosaicCount"></span>
       </div>
-      <div class="mosaic" id="mosaicGrid" role="group" aria-label="Mosaïque des exercices réalisés"></div>
+      <div class="mosaic" id="mosaicGrid" role="group" aria-label="Les galets des exercices réalisés"></div>
       <p class="mosaic-caption" id="mosaicCaption" aria-live="polite"></p>
       <div class="mosaic-legend" id="mosaicLegend"></div>
     </div>
@@ -3300,10 +3432,89 @@ function renderTileReward(elId, kind, total) {
   const count = `${escHtml(ex.title)} · ${total} séance${total > 1 ? 's' : ''}.`;
   // La grille ne réserve que les colonnes utiles (sinon un seul carreau flotte loin du texte).
   el.innerHTML = `<div class="tile-reward-tiles" style="grid-template-columns:repeat(${Math.min(recent.length, 5)},16px)" aria-hidden="true">${tiles}</div>
-    <div><div class="tile-reward-title">${line ? escHtml(line) : '+1 carreau'}</div>
-    <div class="tile-reward-text">${line ? '+1 carreau · ' : ''}${count}</div></div>`;
+    <div><div class="tile-reward-title">${line ? escHtml(line) : '+1 galet'}</div>
+    <div class="tile-reward-text">${line ? '+1 galet · ' : ''}${count}</div></div>`;
   el.classList.add('visible');
+  showDoneMoment(kind, total);
 }
+// ─── MOMENT DE FIN ───
+// Un galet de la couleur de l'exercice tombe et se pose au bout des derniers galets : on reconnaît
+// le geste, jamais un résultat, et rien ne compte de série (le nombre est un total, pas un rythme).
+let doneReturnFocus = null;
+function showDoneMoment(kind, total) {
+  const ex = exerciseByKind(kind);
+  const ov = document.getElementById('doneMoment');
+  if (!ex || !ov) return;
+  const log = loadPractice();
+  const recent = log.slice(-7);
+  document.getElementById('donePath').innerHTML = recent.map((p, i) => {
+    const c = (exerciseByKind(p.k) || ex).color;
+    return `<span class="pebble p${(log.length - recent.length + i) % 5}${i === recent.length - 1 ? ' new' : ''}" style="--c:${c}"></span>`;
+  }).join('');
+  document.getElementById('doneLine').textContent = practiceDoneLine(kind) || 'Tu es allé·e au bout.';
+  document.getElementById('doneCount').textContent = `${log.length} galet${log.length > 1 ? 's' : ''} posé${log.length > 1 ? 's' : ''} sur ton chemin`;
+  doneReturnFocus = document.activeElement;
+  ov.classList.add('visible');
+  setTimeout(() => { const b = ov.querySelector('.done-go'); if (b) b.focus(); }, 60);
+  Haptics.medium();
+  setTimeout(() => Haptics.light(), 520); // le galet touche le sol
+}
+function hideDoneMoment() {
+  const ov = document.getElementById('doneMoment');
+  ov.classList.remove('visible');
+  if (doneReturnFocus && doneReturnFocus.focus) { try { doneReturnFocus.focus(); } catch (e) {} }
+  doneReturnFocus = null;
+}
+// ─── MAINTENIR POUR VALIDER ───
+// Les gestes qui terminent un exercice se valident en maintenant le bouton (un trait d'encre
+// le remplit), comme on pose quelque chose. Un appui bref affiche la consigne ; un second appui
+// bref dans les 4 s valide aussi (accessibilité : tout le monde ne peut pas maintenir). Clavier
+// et lecteurs d'écran (click sans pointeur) : validation immédiate.
+const HOLD_MS = 750;
+// data-hold = nom d'une fonction globale, data-arg = son argument numérique éventuel
+// (pas d'évaluation de code : la CSP n'autorise pas 'unsafe-eval').
+function holdAction(btn) {
+  const f = window[btn.dataset.hold];
+  if (typeof f === 'function') f(btn.dataset.arg !== undefined ? Number(btn.dataset.arg) : undefined);
+}
+document.addEventListener('pointerdown', e => {
+  const btn = e.target.closest && e.target.closest('.hold-btn');
+  if (!btn || btn.disabled) return;
+  btn.classList.add('holding');
+  btn._holdDone = false;
+  Haptics.light();
+  btn._holdTimer = setTimeout(() => {
+    btn._holdDone = true;
+    btn.classList.remove('holding');
+    btn.classList.add('held');
+    setTimeout(() => btn.classList.remove('held'), 600);
+    holdAction(btn);
+  }, HOLD_MS);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => document.addEventListener(ev, e => {
+  const btn = e.target.closest && e.target.closest('.hold-btn');
+  if (!btn || !btn._holdTimer) return;
+  clearTimeout(btn._holdTimer);
+  btn._holdTimer = null;
+  btn.classList.remove('holding');
+  if (ev !== 'pointerup' || btn._holdDone) return;
+  // Appui bref : consigne, puis un second appui bref valide.
+  if (btn._tapArmed && Date.now() - btn._tapArmed < 4000) { btn._tapArmed = 0; btn._holdDone = true; holdAction(btn); return; }
+  btn._tapArmed = Date.now();
+  const hint = btn.parentElement.querySelector('.hold-hint') || Object.assign(document.createElement('p'), { className: 'hold-hint' });
+  hint.textContent = 'Maintiens appuyé pour valider (ou touche encore une fois).';
+  hint.setAttribute('role', 'status');
+  if (!hint.parentElement) btn.insertAdjacentElement('afterend', hint);
+  hint.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  setTimeout(() => hint.remove(), 4000);
+}, true));
+document.addEventListener('click', e => {
+  const btn = e.target.closest && e.target.closest('.hold-btn');
+  if (!btn) return;
+  e.preventDefault();
+  if (e.detail === 0 && !btn._holdDone) holdAction(btn); // clavier, lecteur d'écran
+  btn._holdDone = false;
+}, true);
 
 // ─── MES EXERCICES : ceux que la personne travaille ───
 // Une thérapie cible deux ou trois exercices, pas les huit : ceux-là passent en tête du hub,
@@ -3764,6 +3975,12 @@ function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment =
       meta: `${therapyDone ? 'Ton engagement' : 'Proposé par ton psy'} · ${t.count || 0}/${t.target || 1}`,
     };
   }
+  // Détresse anxieuse : respirer d'abord, avant même une exposition ou un petit pas en attente
+  // (ceux-ci restent rappelés en une ligne sur l'accueil). Seul le psy passe devant.
+  if (mood !== null && mood <= 3 && ['Stress', 'Inquiétude', 'Colère'].some(t => tags.includes(t))) {
+    return { source: 'mood', kind: null, screen: 'home', crisis: 'anx', title: "Respirer d'abord",
+      text: 'Quelques minutes avec le cercle, avant toute chose.', meta: 'Selon ton humeur' };
+  }
   // Exposition en deux temps : une prédiction notée attend son résultat. Le noter tôt aide à
   // consolider ce qui a été appris (Craske) : ça passe juste après les tâches du psy.
   if (pendingExposure) {
@@ -3810,15 +4027,26 @@ function pickDailyPractice({ tasks = [], mood = null, tags = [], dueExperiment =
   return byMood();
   function byMood() {
   if (mood === null) return pick('journal', "Une situation récente qui t'a fait réagir ?", 'Pour commencer');
-  // Humeur très basse : une seule petite action (activation comportementale, la mieux étayée pour
-  // l'humeur dépressive), jamais le journal ; le SOS est rappelé juste en dessous (`sos`).
-  if (mood <= 3) return { ...pick('petitpas', 'Une seule petite chose, rien de plus.', 'Selon ton humeur'), sos: true };
+  // Humeur très basse, jamais le journal. Si l'angoisse domine (stress, inquiétude, colère) :
+  // respirer d'abord (cours DU1, panique : rééducation respiratoire et cohérence cardiaque,
+  // techniques de base) ; la respiration vit dans le SOS, chemin « angoisse » (`crisis`).
+  // Sinon, une seule petite action (activation comportementale), le SOS rappelé dessous (`sos`).
+  if (mood <= 3) {
+    if (has('Stress') || has('Inquiétude') || has('Colère')) {
+      return { source: 'mood', kind: null, screen: 'home', crisis: 'anx', title: "Respirer d'abord",
+        text: 'Quelques minutes avec le cercle, avant toute chose.', meta: 'Selon ton humeur' };
+    }
+    return { ...pick('petitpas', 'Une seule petite chose, rien de plus.', 'Selon ton humeur'), sos: true };
+  }
   const byTag = o => ({ ...o, byTag: true });
   // Outils pas encore rouverts : le report des inquiétudes et la défusion reviendront avec eux.
   if (has('Inquiétude') && isActiveKind('inquietudes')) return byTag(pick('inquietudes', "Note ce qui t'inquiète, puis laisse-le attendre ton moment.", 'Selon ton humeur'));
   if (has('Rumination') && isActiveKind('valeurs')) return byTag(pick('valeurs', "Prendre du recul sur une pensée qui tourne en boucle.", 'Selon ton humeur', 'recul'));
   if (has('Tristesse') || has('Fatigue')) return byTag(pick('petitpas', "L'action vient avant l'envie : une seule petite chose.", 'Selon ton humeur'));
-  if (has('Inquiétude') || has('Rumination') || has('Stress') || has('Colère')) return byTag(pick('journal', 'Une pensée qui tourne ? Pose-la par écrit pour la regarder de plus près.', 'Selon ton humeur'));
+  // Rumination : on travaille sa fonction, pas son contenu (cours d'activation comportementale,
+  // leçon 9) : la remarquer et revenir à une action, plutôt que débattre de la pensée au journal.
+  if (has('Rumination')) return byTag(pick('petitpas', 'Ça tourne en boucle ? Remarque-le, et reviens à une action concrète.', 'Selon ton humeur'));
+  if (has('Inquiétude') || has('Stress') || has('Colère')) return byTag(pick('journal', 'Une pensée qui tourne ? Pose-la par écrit pour la regarder de plus près.', 'Selon ton humeur'));
   if (mood <= 6) return pick('journal', "Une situation qui t'a contrarié·e aujourd'hui ?", 'Selon ton humeur');
   if (isActiveKind('diary')) {
     const s = positiveEmotionSuggestions[mood >= 9 ? 'forme' : mood === 8 ? 'bien' : 'serein'];
@@ -3842,19 +4070,21 @@ function renderPractice() {
     day: Math.floor(new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()).getTime() / 86400000), therapyDone: isTherapyDone(),
     exposureReady: ladder.steps.length > 0, dueStep: dueSmallStep(loadPlannedSteps()) });
   const p = currentPractice;
+  card.style.setProperty('--c', (p.kind && exerciseByKind(p.kind) || {}).color || '#d8b78a');
   // La pratique du jour est l'action principale de l'accueil : un seul bouton plein.
   // L'étiquette dit d'où vient la proposition (le psy, ses exercices, son humeur).
   // Le détail écrit par la personne (consigne du psy) est en serif italique : ce sont ses mots.
   const meta = p.source === 'psy' ? (p.meta || '').replace('Proposé par ton psy', "Ton psy t'a proposé").replace(/(\d+)\/(\d+)$/, '$1 sur $2') : (p.meta || '');
   const ownWords = p.source === 'planned' || p.source === 'psy' && p.text && !(exerciseByKind(p.kind) || {}).desc?.includes(p.text);
   const go = p.positive ? 'Noter ce moment' : p.source === 'exposition' || p.source === 'affirmation' ? 'Noter le résultat'
-    : p.source === 'planned' ? "J'y vais" : p.kind === 'journal' ? 'Ouvrir mon journal' : p.kind === 'exposition' ? 'Ouvrir mon échelle' : 'Commencer';
+    : p.crisis ? 'Respirer' : p.source === 'planned' ? "J'y vais" : p.kind === 'journal' ? 'Ouvrir mon journal' : p.kind === 'exposition' ? 'Ouvrir mon échelle' : 'Commencer';
   // Une prédiction notée attend son résultat mais une tâche du psy passe devant : on la rappelle
   // en une ligne (noter tôt aide à retenir ce qui a été appris).
   const also = pendingStep && p.source !== 'exposition'
     ? `<button class="practice-also" onclick="ladderOpenId = ${pendingStep.id}; navigateTo('ladder')"><span>Ton exposition du ${escHtml(formatDayShort(pendingStep.pending.date))}</span><span class="practice-also-go">Noter le résultat</span></button>` : '';
   const addTask = p.source === 'psy' ? '' : `<button class="link-btn practice-add" onclick="openTaskForm()">${isTherapyDone() ? 'Ajouter un engagement' : "Ton psy t'a proposé un exercice ? L'ajouter"}</button>`;
   card.innerHTML = `
+    <span class="pebble practice-pebble p${(p.title || '').length % 5}" aria-hidden="true"></span>
     <div class="practice-eyebrow">${escHtml(meta)}</div>
     <div class="practice-title">${escHtml(p.title)}</div>
     ${p.text ? `<p class="practice-detail${ownWords ? ' own' : ''}">${escHtml(p.text)}</p>` : ''}
@@ -3865,6 +4095,7 @@ function renderPractice() {
 }
 function goPractice() {
   if (!currentPractice) return;
+  if (currentPractice.crisis) { showCrisis(); crisisPath(currentPractice.crisis); return; }
   if (currentPractice.screen === 'journal') startNewJournal();
   else {
     if (currentPractice.view) pendingView[currentPractice.screen] = currentPractice.view;
@@ -3936,7 +4167,8 @@ const JOURNAL_STEPS = 5;
 const EMOTION_FAMILIES = [
   ['peur', ['anxiété', 'inquiétude', 'peur', 'panique']],
   ['tristesse', ['tristesse', 'découragement', 'solitude', 'déception']],
-  ['honte', ['honte', 'gêne', 'culpabilité']],
+  ['honte', ['honte', 'gêne', 'humiliation']],
+  ['culpabilité', ['culpabilité', 'regret']],
   ['colère', ['colère', 'agacement', 'frustration', 'jalousie']],
 ];
 function journalEmotions() {
@@ -4464,6 +4696,7 @@ function ladderSessionHtml(s) {
         <div class="form-group">
           <label class="ms-sent-label" for="ldFear-${s.id}">Ce que je crains :</label>
           <input type="text" id="ldFear-${s.id}" class="sentence-field" placeholder="je vais faire un malaise et devoir sortir">
+          <p class="field-hint">Ce qui arriverait, concrètement, et pas seulement « j'aurai peur ».</p>
         </div>
         <div class="range-group">
           <label for="ldBefore-${s.id}">J'y crois à <span><span class="range-val" id="ldBeforeVal-${s.id}">–</span><span class="range-unit"> sur 100</span></span></label>
@@ -4498,7 +4731,7 @@ function ladderSessionHtml(s) {
           <label class="ms-sent-label" for="ldLearned-${s.id}">Ce que j'en retiens <span class="optional">(facultatif)</span></label>
           <textarea id="ldLearned-${s.id}" rows="2" placeholder="Ex. : Je peux rester même quand mon cœur s'accélère."></textarea>
         </div>
-        <button class="btn btn-primary" onclick="saveLadderSession(${s.id})">Je l'ai fait ✓</button>
+        <button class="btn btn-primary hold-btn" data-hold="saveLadderSession" data-arg="${s.id}">Je l'ai fait</button>
         <button class="link-btn ladder-del" onclick="cancelLadderPending(${s.id})">Je n'y suis pas allé·e : effacer cette prédiction</button>
       </div>`;
 }
@@ -5039,7 +5272,7 @@ function finishBreathSession() {
   c.style.boxShadow = '0 0 40px 12px rgba(147,201,172,0.2)';
   document.getElementById('breathPhaseText').innerHTML = 'Séance<br>terminée 🌿';
   document.getElementById('breathCountdown').textContent = '';
-  document.getElementById('breathInfo').textContent = 'Bravo, tu as pris ce temps pour toi. +1 carreau dans ta mosaïque.';
+  document.getElementById('breathInfo').textContent = 'Tu as pris ce temps pour toi. +1 galet sur ton chemin.';
   setRingProgress(1, true);
   document.getElementById('breathBtn').textContent = '▶ Recommencer';
   document.getElementById('breathBtn').setAttribute('aria-label', 'Recommencer la respiration guidée');
@@ -5212,8 +5445,10 @@ function setMicroStepView(view) {
   if (view === 'step') { renderMicroInsight(); renderPlannedSteps(); renderMicroIdeas(); } else document.getElementById('msInsight').hidden = true;
 }
 function initMicroStep() {
-  document.getElementById('msOwn').value = '';
-  document.getElementById('msWhy').value = '';
+  ['msOwn', 'msWhy', 'msWhere', 'msObstacle', 'msParade'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('msRemind').checked = false;
+  // Le rappel (contrôle du stimulus, leçon 18) n'est proposé que là où une notification est possible.
+  document.getElementById('msRemindRow').hidden = !Notify.supported();
   document.getElementById('msWhenDate').value = ymd();
   document.getElementById('msWhenTime').value = '';
   setMicroStepView('step');
@@ -5235,32 +5470,49 @@ function renderPlannedSteps() {
   if (!box) return;
   const list = loadPlannedSteps().sort((a, b) => (a.d + (a.t || '')) < (b.d + (b.t || '')) ? -1 : 1);
   box.innerHTML = list.length ? `<div class="section-title">Prévu</div>` + list.map(x => `<div class="ms-planned">
-      <div class="ms-planned-text"><strong>${escHtml(x.a)}</strong><span>${escHtml(whenLabel(x.d, x.t))}${x.w ? ` · ${escHtml(x.w)}` : ''}</span></div>
+      <div class="ms-planned-text"><strong>${escHtml(x.a)}</strong><span>${escHtml(whenLabel(x.d, x.t))}${x.o ? ` · ${escHtml(x.o)}` : ''}${x.w ? ` · ${escHtml(x.w)}` : ''}</span>
+        ${x.ob ? `<span class="ms-parade">Si ${escHtml(x.ob)}${x.pa ? ` : ${escHtml(x.pa)}` : ''}</span>` : ''}</div>
       <div class="ms-planned-actions">
-        <button class="btn btn-secondary" onclick="plannedStepDone(${x.id})">C'est fait</button>
+        <button class="btn btn-secondary hold-btn" data-hold="plannedStepDone" data-arg="${x.id}">C'est fait</button>
+        <button class="btn btn-ghost" onclick="plannedStepDone(${x.id}, true)">En partie</button>
         <button class="link-btn" onclick="plannedStepDrop(${x.id})">Pas cette fois</button>
       </div>
     </div>`).join('') : '';
 }
-function planMicroStep() {
+async function planMicroStep() {
   const own = document.getElementById('msOwn');
   const a = own.value.trim();
   if (!a) { fieldError(own, 'Écris le petit pas, en quelques mots.'); return; }
   const d = document.getElementById('msWhenDate').value || ymd();
   const t = document.getElementById('msWhenTime').value || '';
   const w = document.getElementById('msWhy').value.trim();
+  const o = document.getElementById('msWhere').value.trim();
+  const ob = document.getElementById('msObstacle').value.trim();
+  const pa = document.getElementById('msParade').value.trim();
+  const remind = document.getElementById('msRemind').checked;
+  const id = Date.now();
+  const step = { id, a, d, ...(t ? { t } : {}), ...(w ? { w } : {}), ...(o ? { o } : {}), ...(ob ? { ob } : {}), ...(pa ? { pa } : {}) };
+  if (remind && await Notify.request()) {
+    step.nid = newNotifId();
+    const [hh, mm] = (t || '09:00').split(':').map(Number);
+    const at = new Date(d + 'T12:00:00'); at.setHours(hh, mm, 0, 0);
+    await Notify.schedule(step.nid, 'Serein Relais', `Ton petit pas : ${a}`, at);
+  }
   const list = loadPlannedSteps();
-  list.push({ id: Date.now(), a, d, ...(t ? { t } : {}), ...(w ? { w } : {}) });
+  list.push(step);
   savePlannedSteps(list);
   Haptics.medium();
   initMicroStep();
-  showUndoToast(`Prévu ${whenLabel(d, t)}.`, () => { savePlannedSteps(loadPlannedSteps().filter(x => x.a !== a || x.d !== d)); renderPlannedSteps(); });
+  showUndoToast(`Prévu ${whenLabel(d, t)}${remind && !step.nid ? ' (rappel impossible : notifications refusées)' : ''}.`, () => { savePlannedSteps(loadPlannedSteps().filter(x => x.a !== a || x.d !== d)); renderPlannedSteps(); });
 }
-function plannedStepDone(id) {
+// « C'est fait » ou « En partie » : un progrès partiel compte aussi (leçon 16 : valoriser le progrès
+// partiel, contrer le tout ou rien).
+function plannedStepDone(id, partial) {
   const x = loadPlannedSteps().find(y => y.id === id);
   if (!x) return;
   savePlannedSteps(loadPlannedSteps().filter(y => y.id !== id));
-  recordMicroStep(x.a, x.w);
+  if (x.nid) Notify.cancel([x.nid]);
+  recordMicroStep(x.a, x.w, partial);
 }
 // « Pas cette fois » : retiré sans trace ni compteur (aucun jour « raté »).
 function plannedStepDrop(id) {
@@ -5269,6 +5521,7 @@ function plannedStepDrop(id) {
   if (idx < 0) return;
   const removed = all.splice(idx, 1)[0];
   savePlannedSteps(all);
+  if (removed.nid) Notify.cancel([removed.nid]);
   renderPlannedSteps();
   showUndoToast("D'accord. Ce sera pour une autre fois.", () => { const cur = loadPlannedSteps(); cur.splice(idx, 0, removed); savePlannedSteps(cur); renderPlannedSteps(); });
 }
@@ -5341,13 +5594,15 @@ function microStepDone() {
   recordMicroStep(a, document.getElementById('msWhy').value.trim());
 }
 // Un petit pas fait : un carreau (action `a`, ce qui compte `w`), puis plaisir et maîtrise.
-function recordMicroStep(a, w) {
+function recordMicroStep(a, w, partial) {
   setMicroStepView('done');
   document.getElementById('msDoneAction').textContent = a;
-  document.getElementById('msDoneText').textContent = MICRO_PRAISE[Math.floor(Math.random() * MICRO_PRAISE.length)];
+  document.getElementById('msDoneText').textContent = partial
+    ? "Une partie, c'est déjà un pas. Ce qui a été fait compte."
+    : MICRO_PRAISE[Math.floor(Math.random() * MICRO_PRAISE.length)];
   renderTileReward('msReward', 'petitpas', logPractice('petitpas'));
   const log = loadPractice();
-  for (let i = log.length - 1; i >= 0; i--) { if (log[i].k === 'petitpas') { log[i].a = a; if (w) log[i].w = w; break; } }
+  for (let i = log.length - 1; i >= 0; i--) { if (log[i].k === 'petitpas') { log[i].a = a; if (w) log[i].w = w; if (partial) log[i].part = true; break; } }
   Store.set(PRACTICE_KEY, JSON.stringify(log));
   msRating = { p: null, m: null };
   document.getElementById('msFeel').hidden = false;
@@ -6509,7 +6764,7 @@ function handleImportFile(input) {
 function getOpenModal() {
   // 'lockOverlay' en premier : bloque le retour matériel Android ET le focus-trap
   // clavier pendant que l'app est verrouillée (sinon on navigue "sous" l'overlay).
-  for (const id of ['lockOverlay', 'crisisOverlay', 'onboardingModal']) {
+  for (const id of ['lockOverlay', 'crisisOverlay', 'onboardingModal', 'doneMoment']) {
     const el = document.getElementById(id);
     if (el && el.classList.contains('visible')) return el;
   }
@@ -6656,17 +6911,17 @@ function renderMosaic() {
   const log = loadPractice();
   const counts = practiceCounts(log);
   // Pas de « 0 carreau » : un compteur à zéro se lit comme un manque.
-  document.getElementById('mosaicCount').innerHTML = log.length ? `<strong>${log.length}</strong> carreau${log.length > 1 ? 'x' : ''}` : '';
+  document.getElementById('mosaicCount').innerHTML = log.length ? `<strong>${log.length}</strong> galet${log.length > 1 ? 's' : ''}` : '';
   grid.innerHTML = log.map((p, i) => {
     const ex = exerciseByKind(p.k);
     if (!ex) return '';
-    return `<button class="mosaic-tile${mosaicSel === i ? ' sel' : ''}" style="background:${ex.color}" onclick="pickMosaicTile(${i})" aria-label="${escHtml(ex.title)}, ${formatDayShort(p.d)}"></button>`;
-  }).join('') + `<button class="mosaic-tile next" onclick="pickMosaicTile(-1)" aria-label="Prochain carreau"></button>`;
+    return `<button class="mosaic-tile pebble p${i % 5}${mosaicSel === i ? ' sel' : ''}" style="--c:${ex.color};--i:${Math.min(i, 30)}" onclick="pickMosaicTile(${i})" aria-label="${escHtml(ex.title)}, ${formatDayShort(p.d)}"></button>`;
+  }).join('') + `<button class="mosaic-tile pebble next p${log.length % 5}" onclick="pickMosaicTile(-1)" aria-label="Prochain galet"></button>`;
   let caption;
-  if (!log.length) caption = 'Chaque exercice mené au bout pose un carreau ici. Aucun rythme à tenir, et rien ne s\'efface.';
-  else if (mosaicSel === -1) caption = 'Le prochain carreau t\'attend, sans date limite.';
+  if (!log.length) caption = 'Chaque exercice mené au bout pose un galet sur ton chemin. Aucun rythme à tenir, et rien ne s\'efface.';
+  else if (mosaicSel === -1) caption = 'Le prochain galet t\'attend, sans date limite.';
   else if (mosaicSel !== null && log[mosaicSel]) caption = `${exerciseByKind(log[mosaicSel].k).title} · ${formatDayShort(log[mosaicSel].d)}`;
-  else caption = 'Touche un carreau pour revoir ce que tu as fait. Rien ne s\'efface.';
+  else caption = 'Touche un galet pour revoir ce que tu as fait. Rien ne s\'efface.';
   document.getElementById('mosaicCaption').textContent = caption;
   // Légende : seulement les exercices pratiqués (pas de « 0 » qui ferait liste à cocher).
   document.getElementById('mosaicLegend').innerHTML = PRACTICE_KINDS.filter(ex => counts[ex.kind]).map(ex =>
@@ -7040,7 +7295,7 @@ function buildRecapLines({ since, exercises = 0, moodAvg = null, topics = '', ta
   const steps = week.filter(p => p.k === 'petitpas' && p.a);
   if (steps.length) {
     lines.push('', 'Petits pas :');
-    steps.forEach(p => lines.push(`- ${p.a}${typeof p.p === 'number' || typeof p.m === 'number' ? ` (plaisir ${typeof p.p === 'number' ? p.p : '-'}/10, accompli ${typeof p.m === 'number' ? p.m : '-'}/10)` : ''}`));
+    steps.forEach(p => lines.push(`- ${p.a}${p.part ? ' (en partie)' : ''}${typeof p.p === 'number' || typeof p.m === 'number' ? ` (plaisir ${typeof p.p === 'number' ? p.p : '-'}/10, accompli ${typeof p.m === 'number' ? p.m : '-'}/10)` : ''}`));
   }
   const vals = week.filter(p => p.k === 'valeurs' && p.a);
   if (vals.length) {
@@ -7574,6 +7829,8 @@ function handleHardwareBack() {
   // 1) une modale ouverte ? on la ferme (sauf onboarding/disclaimer : on consomme sans quitter)
   const crisis = document.getElementById('crisisOverlay');
   if (crisis && crisis.classList.contains('visible')) { hideCrisis(); return; }
+  const done = document.getElementById('doneMoment');
+  if (done && done.classList.contains('visible')) { hideDoneMoment(); return; }
   if (getOpenModal()) return; // onboarding / disclaimer : on bloque la sortie d'app
   // 2) écran outil → retour au hub parent ; onglet principal → accueil ; accueil → quitter
   const parent = parentOf(state.currentScreen);

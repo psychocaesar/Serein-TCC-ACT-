@@ -100,6 +100,10 @@ const SHIM = `
   worrySessionSummary: worrySessionSummary,
   planCheckinMessage: planCheckinMessage,
   EXERCISES: EXERCISES,
+  ACTIVE_KINDS: ACTIVE_KINDS,
+  ACTIVE_EXERCISES: ACTIVE_EXERCISES,
+  isActiveKind: isActiveKind,
+  dueSmallStep: dueSmallStep,
   PRACTICE_KINDS: PRACTICE_KINDS,
   splitExercises: splitExercises,
   defiVisible: defiVisible,
@@ -200,8 +204,27 @@ test('pratique du jour : une tâche « Autre » renvoie vers la liste des tâche
   assert.strictEqual(P({ tasks: [{ kind: 'autre', detail: 'Appeler ma sœur', count: 0, target: 1 }] }).screen, 'taches');
 });
 
-test('pratique du jour : expérience prévue, puis humeur', () => {
-  assert.strictEqual(P({ mood: 5, dueExperiment: { belief: 'x' } }).screen, 'experiments');
+test('V1 : trois exercices ouverts (journal, exposition, petit pas), les autres gardés mais fermés', () => {
+  assert.deepStrictEqual([...C.ACTIVE_KINDS], ['journal', 'exposition', 'petitpas']);
+  assert.deepStrictEqual([...C.ACTIVE_EXERCISES.map(e => e.kind)], ['journal', 'exposition', 'petitpas']);
+  assert.strictEqual(C.EXERCISES.length, 8, 'les outils fermés restent dans le code (carreaux et données gardés)');
+  for (const k of ['respirer', 'experiences', 'affirmation', 'valeurs', 'inquietudes', 'defi', 'diary']) assert.strictEqual(C.isActiveKind(k), false, k);
+});
+
+test('pratique du jour : un outil fermé ne s\'ouvre jamais (expérience prévue, défi en cours, tâche)', () => {
+  assert.notStrictEqual(P({ mood: 5, dueExperiment: { belief: 'x' } }).screen, 'experiments');
+  assert.notStrictEqual(P({ mood: 5, pendingAffirm: { id: 3, text: 'x' } }).screen, 'affirm');
+  const t = P({ tasks: [{ kind: 'inquietudes', title: 'Mes inquiétudes', count: 0, target: 1 }] });
+  assert.strictEqual(t.source, 'psy');
+  assert.strictEqual(t.screen, 'taches', 'tâche d\'un outil fermé → liste des tâches');
+  assert.strictEqual(t.title, 'Mes inquiétudes');
+  for (let m = 0; m <= 10; m++) {
+    for (const tags of [[], ['Stress'], ['Inquiétude'], ['Rumination'], ['Tristesse'], ['Fatigue'], ['Colère']]) {
+      const r = P({ mood: m, tags, focus: ['valeurs', 'inquietudes', 'respirer'] });
+      assert.ok(r.kind === null || C.isActiveKind(r.kind), `humeur ${m} ${tags} -> ${r.kind}`);
+      assert.ok(!['calm', 'valeurs', 'worry', 'diary', 'affirm', 'experiments'].includes(r.screen), `humeur ${m} ${tags} -> ${r.screen}`);
+    }
+  }
 });
 
 test('pratique du jour : « Mes exercices » avant l\'humeur, sauf détresse', () => {
@@ -211,55 +234,72 @@ test('pratique du jour : « Mes exercices » avant l\'humeur, sauf détresse', (
   assert.strictEqual(P({ mood: 5, focus, day: 1 }).source, 'focus');
   assert.strictEqual(P({ focus: ['exposition'] }).screen, 'ladder', 'sans humeur notée');
   assert.strictEqual(P({ mood: 9, focus: ['exposition'] }).screen, 'ladder', 'une bonne journée : un bon jour pour son exercice');
-  assert.strictEqual(P({ mood: 5, tags: ['Inquiétude'], focus: ['inquietudes', 'journal'], day: 1 }).screen, 'worry', "l'humeur désigne un de ses exercices : on le garde");
-  for (let m = 0; m <= 3; m++) assert.ok(['respirer', 'petitpas'].includes(P({ mood: m, focus }).kind), `détresse ${m} : d'abord apaiser`);
+  for (let m = 0; m <= 3; m++) assert.strictEqual(P({ mood: m, focus }).kind, 'petitpas', `détresse ${m} : une seule petite chose`);
   assert.strictEqual(P({ mood: 5, focus, tasks: [{ kind: 'petitpas', count: 0, target: 1 }] }).source, 'psy', 'le psy passe avant');
   assert.strictEqual(P({ mood: 5, focus: ['inconnu'] }).kind, 'journal', 'un exercice inconnu est ignoré');
 });
 
-test('pratique du jour : une exposition en cours passe après le psy, avant l\'expérience prévue', () => {
+test('pratique du jour : pas d\'exposition en rotation tant que l\'échelle est vide', () => {
+  const focus = ['journal', 'exposition'];
+  for (let day = 0; day < 4; day++) assert.strictEqual(P({ mood: 5, focus, day, exposureReady: false }).kind, 'journal', `jour ${day}`);
+  const only = P({ mood: 5, focus: ['exposition'], exposureReady: false });
+  assert.strictEqual(only.screen, 'ladder');
+  assert.match(only.text, /construire/, 'seul exercice choisi : on invite à construire l\'échelle');
+  assert.strictEqual(only.meta, 'Pour commencer');
+  assert.strictEqual(P({ mood: 2, focus: ['exposition'], exposureReady: false }).kind, 'petitpas');
+});
+
+test('petit pas prévu : le plus ancien dû aujourd\'hui ou en retard ; passe après le psy et l\'exposition en cours', () => {
+  const today = '2026-12-01';
+  const list = [{ id: 1, a: 'Marcher', d: '2026-12-02' }, { id: 2, a: 'Appeler ma sœur', d: '2026-12-01', t: '18:00' }, { id: 3, a: 'Ranger', d: '2026-11-30' }];
+  assert.strictEqual(C.dueSmallStep(list, today).a, 'Ranger', 'en retard d\'abord');
+  assert.strictEqual(C.dueSmallStep([list[0]], today), null, 'rien de dû : rien');
+  const due = { a: 'Appeler ma sœur', w: 'être là pour les miens' };
+  const r = P({ mood: 5, dueStep: due });
+  assert.strictEqual(r.screen, 'microstep');
+  assert.strictEqual(r.title, 'Appeler ma sœur');
+  assert.match(r.text, /être là/);
+  assert.strictEqual(P({ dueStep: due, tasks: [{ kind: 'journal', count: 0, target: 1 }] }).source, 'psy');
+  assert.strictEqual(P({ dueStep: due, pendingExposure: { id: 1, text: 'x' } }).screen, 'ladder');
+});
+
+test('pratique du jour : une exposition en cours passe après le psy', () => {
   const exp = { id: 7, text: 'Deux stations' };
   const r = P({ mood: 5, pendingExposure: exp, dueExperiment: { belief: 'x' } });
   assert.strictEqual(r.screen, 'ladder');
   assert.strictEqual(r.ladderId, 7, 'ouvre directement le palier en cours');
   assert.match(r.text, /Deux stations/);
   assert.strictEqual(P({ pendingExposure: exp, tasks: [{ kind: 'journal', count: 0, target: 1 }] }).source, 'psy');
-  // Un défi d'affirmation préparé attend lui aussi son résultat, après une exposition en cours.
-  const af = P({ mood: 5, pendingAffirm: { id: 3, text: 'Refuser une demande' } });
-  assert.strictEqual(af.screen, 'affirm');
-  assert.strictEqual(af.affirmId, 3);
-  assert.strictEqual(P({ pendingExposure: exp, pendingAffirm: { id: 3, text: 'x' } }).screen, 'ladder');
 });
 
-test('pratique du jour : détresse forte → d\'abord apaiser le corps (jamais le journal)', () => {
+test('pratique du jour : humeur très basse → un petit pas (jamais le journal), et le SOS rappelé', () => {
   for (let m = 0; m <= 3; m++) {
-    for (const tags of [[], ['Stress'], ['Rumination'], ['Colère'], ['Stress', 'Tristesse']]) {
+    for (const tags of [[], ['Stress'], ['Rumination'], ['Colère'], ['Inquiétude'], ['Stress', 'Tristesse']]) {
       const r = P({ mood: m, tags });
-      assert.ok(['respirer', 'petitpas'].includes(r.kind), `humeur ${m} ${tags} -> ${r.kind}`);
+      assert.strictEqual(r.kind, 'petitpas', `humeur ${m} ${tags} -> ${r.kind}`);
+      assert.strictEqual(r.sos, true, 'lien discret vers le SOS');
     }
   }
-  assert.strictEqual(P({ mood: 1, tags: ['Tristesse'] }).kind, 'petitpas');
-  assert.strictEqual(P({ mood: 1, tags: ['Tristesse', 'Stress'] }).kind, 'respirer');
+  assert.ok(!P({ mood: 5 }).sos, 'pas de rappel du SOS hors détresse');
 });
 
 test('pratique du jour : routage par ce qui domine (humeur moyenne)', () => {
-  assert.strictEqual(P({ mood: 5, tags: ['Rumination'] }).kind, 'valeurs');
-  assert.strictEqual(P({ mood: 5, tags: ['Rumination'] }).view, 'recul', 'rumination → onglet « Prendre du recul », pas la boussole');
-  assert.strictEqual(P({ mood: 5, tags: ['Stress'] }).kind, 'respirer');
   assert.strictEqual(P({ mood: 5, tags: ['Fatigue'] }).kind, 'petitpas');
+  assert.strictEqual(P({ mood: 5, tags: ['Tristesse'] }).kind, 'petitpas');
+  for (const t of ['Stress', 'Colère', 'Inquiétude', 'Rumination']) assert.strictEqual(P({ mood: 5, tags: [t] }).kind, 'journal', t);
   assert.strictEqual(P({ mood: 5, tags: [] }).kind, 'journal');
-  assert.strictEqual(P({ mood: 5, tags: ['Inquiétude'] }).screen, 'worry', 'inquiétude → la noter et la reporter');
-  assert.strictEqual(P({ mood: 5, tags: ['Inquiétude', 'Rumination'] }).screen, 'worry');
-  assert.strictEqual(P({ mood: 2, tags: ['Inquiétude'] }).kind, 'respirer', 'détresse forte : d\'abord apaiser le corps');
+  assert.ok(P({ mood: 5, tags: ['Stress'] }).byTag, 'ce qui domine peut garder un de ses exercices');
 });
 
-test('pratique du jour : humeur haute → « Ce qui va bien », sans humeur → respirer', () => {
-  const r = P({ mood: 9 });
-  assert.strictEqual(r.screen, 'diary');
-  assert.ok(r.positive);
-  // Le bouton mène à « Ce qui va bien » : chaque texte invite donc à noter, rien d'autre.
+test('pratique du jour : humeur haute → prévoir un petit pas, sans humeur → le journal', () => {
+  for (const m of [7, 8, 9, 10]) {
+    const r = P({ mood: m });
+    assert.strictEqual(r.kind, 'petitpas', `humeur ${m}`);
+    assert.ok(!r.positive);
+  }
+  // Les phrases de « Ce qui va bien » restent prêtes pour sa réouverture : chacune invite à noter.
   for (const sug of Object.values(C.positiveEmotionSuggestions)) assert.match(sug.action, /Note/, sug.action);
-  assert.strictEqual(P({}).kind, 'respirer');
+  assert.strictEqual(P({}).kind, 'journal');
 });
 
 test('pratique du jour : chaque proposition pointe vers un écran réel', () => {
@@ -287,10 +327,10 @@ test('EXERCISES : 8 outils, clés uniques, écrans réels rattachés à l\'ongle
   }
 });
 
-test('mes exercices : rien de choisi ni de proposé → aucun tri (le hub affiche les huit à plat)', () => {
+test('mes exercices : rien de choisi ni de proposé → aucun tri (le hub affiche les outils ouverts à plat)', () => {
   const r = C.splitExercises({});
   assert.strictEqual(r.mine.length, 0);
-  assert.strictEqual(r.others.length, 8);
+  assert.strictEqual(r.others.length, C.ACTIVE_EXERCISES.length);
 });
 
 test('mes exercices : tâches du psy en cours d\'abord, puis ceux choisis ; le reste en « Autres outils »', () => {
@@ -298,9 +338,9 @@ test('mes exercices : tâches du psy en cours d\'abord, puis ceux choisis ; le r
     focus: ['journal', 'respirer'],
     tasks: [{ kind: 'exposition', count: 0, target: 2 }, { kind: 'petitpas', count: 1, target: 1 }, { kind: 'autre', count: 0, target: 1 }],
   });
-  assert.deepStrictEqual([...r.mine.map(e => e.kind)], ['exposition', 'respirer', 'journal']); // tâche finie et « Autre » ignorées
+  assert.deepStrictEqual([...r.mine.map(e => e.kind)], ['exposition', 'journal']); // tâche finie, « Autre » et outil fermé ignorés
   assert.deepStrictEqual([...r.fromPsy], ['exposition', 'autre']);
-  assert.strictEqual(r.mine.length + r.others.length, 8, 'aucun exercice perdu ni dupliqué');
+  assert.strictEqual(r.mine.length + r.others.length, C.ACTIVE_EXERCISES.length, 'aucun exercice perdu ni dupliqué');
   assert.ok(!r.others.some(e => r.mine.includes(e)));
 });
 
@@ -309,12 +349,12 @@ test('mes exercices : un exercice à la fois choisi et proposé par le psy n\'ap
   assert.deepStrictEqual([...r.mine.map(e => e.kind)], ['journal']);
 });
 
-test('défi du jour : seulement après un exercice fait aujourd\'hui, ou s\'il a déjà été relevé', () => {
+test('défi du jour (fermé en V1) : seulement après un exercice fait aujourd\'hui, ou s\'il a déjà été relevé', () => {
   const today = '2026-11-11';
   assert.strictEqual(C.defiVisible({ practice: [], today }), false);
   assert.strictEqual(C.defiVisible({ practice: [{ d: '2026-11-10', k: 'journal' }], today }), false, 'exercice de la veille');
   assert.strictEqual(C.defiVisible({ practice: [{ d: today, k: 'defi' }], today }), false, 'un défi ne compte pas comme exercice');
-  assert.strictEqual(C.defiVisible({ practice: [{ d: today, k: 'respirer' }], today }), true);
+  assert.strictEqual(C.defiVisible({ practice: [{ d: today, k: 'journal' }], today }), true);
   assert.strictEqual(C.defiVisible({ practice: [], saved: { date: today, answer: 'filtre' }, today }), true, 'le retour reste visible');
   assert.strictEqual(C.defiVisible({ practice: [], saved: { date: '2026-11-10', answer: 'filtre' }, today }), false);
 });
@@ -322,13 +362,12 @@ test('défi du jour : seulement après un exercice fait aujourd\'hui, ou s\'il a
 test('carnet : une rubrique vide n\'occupe pas de case ; le plan n\'est en avant qu\'après la thérapie ou s\'il est commencé', () => {
   const empty = C.carnetSections({});
   assert.strictEqual(empty.tiles.length, 0);
-  assert.deepStrictEqual([...empty.starters.map(t => t.screen)], ['cards', 'diary'], 'seules les rubriques qu\'on remplit sur place gardent une ligne');
+  assert.deepStrictEqual([...empty.starters.map(t => t.screen)], ['cards'], 'seules les rubriques qu\'on remplit sur place gardent une ligne (Ce qui va bien est fermé en V1)');
   assert.strictEqual(empty.planProminent, false);
   assert.strictEqual(C.carnetSections({ therapyDone: true }).planProminent, true);
   assert.strictEqual(C.carnetSections({ planFilled: 1 }).planProminent, true);
-  const some = C.carnetSections({ counts: { cards: 2, jhistory: 1 } });
-  assert.deepStrictEqual([...some.tiles.map(t => t.screen)], ['cards', 'jhistory']);
-  assert.deepStrictEqual([...some.starters.map(t => t.screen)], ['diary']);
+  const some = C.carnetSections({ counts: { cards: 2, jhistory: 1, valeurs: 3, diary: 4 } });
+  assert.deepStrictEqual([...some.tiles.map(t => t.screen)], ['cards', 'jhistory'], 'outils fermés : rubriques masquées');
   for (const t of [...empty.starters, ...some.tiles]) assert.ok(C.screenMap[t.screen], `écran ${t.screen} inconnu`);
 });
 
